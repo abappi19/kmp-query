@@ -47,6 +47,21 @@ public class QueryClient
             return winner
         }
 
+        /** Refetches [entry] every [interval] while it is active, until it leaves the cache. */
+        private fun poll(
+            key: QueryKey,
+            entry: QueryEntry,
+            interval: kotlin.time.Duration,
+        ) {
+            if (!entry.polling.compareAndSet(false, true)) return
+            scope.launch {
+                while (entries.value[key] === entry) {
+                    delay(interval)
+                    if (entry.isActive) entry.fetcher?.invoke()
+                }
+            }
+        }
+
         /** Drops [entry] once nobody has collected it for its `gcTime`. */
         private fun collectGarbage(
             key: QueryKey,
@@ -78,6 +93,7 @@ public class QueryClient
             val query = Query(entry, opts, queryFn)
             entry.fetcher = { if (opts.enabled) query.refetch() }
             entry.staleFetcher = { query.fetchIfNeeded() }
+            opts.refetchInterval?.let { poll(queryKey, entry, it) }
             val serializer = opts.serializer
             if (serializer != null && persistence != null) {
                 // Wait for the stored copy first, so the fetch sees its age and doesn't race it.

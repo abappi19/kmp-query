@@ -25,6 +25,9 @@ internal class QueryEntry(
     private val invalidations = MutableStateFlow(0)
     private val freshUnder = MutableStateFlow(0)
 
+    /** True once a polling loop runs for this entry. */
+    val polling = MutableStateFlow(false)
+
     var gcTime: Duration = 5.minutes
 
     /** Latest `queryFn` and options registered for this key, used to refetch. */

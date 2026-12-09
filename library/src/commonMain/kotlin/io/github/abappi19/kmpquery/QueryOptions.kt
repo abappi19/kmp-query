@@ -15,6 +15,8 @@ public data class QueryOptions(
     var shouldRetry: ((failureCount: Int, error: Throwable) -> Boolean)? = null,
     /** Wait before retry number `attempt` (0-based). Default doubles from 1 s up to 30 s. */
     var retryDelay: (attempt: Int) -> Duration = { minOf(1000L shl minOf(it, 5), 30_000L).milliseconds },
+    /** Refetch this often while something collects the query. Set by the first query() for a key. */
+    var refetchInterval: Duration? = null,
     /** How long an entry nobody collects stays in the cache before it is dropped. */
     var gcTime: Duration = 5.minutes,
     /** Fetch when the query is created and its data is missing or stale. Compose turns this off and fetches from an effect. */
