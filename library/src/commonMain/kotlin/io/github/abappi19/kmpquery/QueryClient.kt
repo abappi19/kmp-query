@@ -292,6 +292,30 @@ public class QueryClient
             mutationDefaults.update { it + (queryKey to (options as MutationOptions<Any?, Any?>.() -> Unit)) }
         }
 
+        /**
+         * A query that loads page by page, like TanStack's `useInfiniteQuery`. `data` is [InfiniteData].
+         * Call `fetchNextPage()` for more; a refetch reloads every loaded page in order.
+         */
+        public fun <Page, Param : Any> infiniteQuery(
+            queryKey: QueryKey,
+            infinite: InfiniteOptions<Page, Param>,
+            options: QueryOptions.() -> Unit = {},
+            pageFn: suspend (pageParam: Param) -> Page,
+        ): InfiniteQuery<Page, Param> {
+            lateinit var result: InfiniteQuery<Page, Param>
+            val query = query(queryKey, options) { result.fetchAll() }
+            result =
+                InfiniteQuery(
+                    query,
+                    scope,
+                    infinite,
+                    { setQueryData(queryKey, it) },
+                    { entry(queryKey).fail(it) },
+                    pageFn,
+                )
+            return result
+        }
+
         public fun close() {
             scope.cancel()
         }

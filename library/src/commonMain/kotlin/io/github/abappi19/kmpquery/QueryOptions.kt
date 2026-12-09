@@ -21,6 +21,8 @@ public data class QueryOptions(
     var gcTime: Duration = 5.minutes,
     /** Fetch when the query is created and its data is missing or stale. Compose turns this off and fetches from an effect. */
     var refetchOnMount: Boolean = true,
+    /** Keep the previous instance when a refetch returns equal data, so nothing downstream sees a change. */
+    var structuralSharing: Boolean = true,
     var networkMode: NetworkMode = NetworkMode.Online,
     /** When false the query never fetches by itself; `refetch()` still works. */
     var enabled: Boolean = true,

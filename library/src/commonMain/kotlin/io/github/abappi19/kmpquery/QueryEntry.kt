@@ -62,6 +62,8 @@ internal class QueryEntry(
         state.value = QueryState()
     }
 
+    fun fail(error: Throwable) = state.update { it.copy(status = QueryStatus.Error, error = error) }
+
     fun invalidate() = invalidations.update { it + 1 }
 
     fun isStale(staleTime: Duration): Boolean {
@@ -113,7 +115,9 @@ internal class QueryEntry(
         val writesAtStart = writes.value
         scope.launch {
             try {
-                val data = withRetry(options, queryFn)
+                val fetched = withRetry(options, queryFn)
+                val old = state.value.data
+                val data = if (options.structuralSharing && old != null && old == fetched) old else fetched
                 if (writes.value != writesAtStart) {
                     state.update { it.copy(fetchStatus = FetchStatus.Idle) }
                     if (invalidations.value != epoch) fetcher?.invoke()
