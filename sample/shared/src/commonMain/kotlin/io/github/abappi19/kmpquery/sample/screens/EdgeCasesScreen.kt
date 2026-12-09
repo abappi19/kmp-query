@@ -10,15 +10,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.abappi19.kmpquery.compose.LocalQueryClient
+import io.github.abappi19.kmpquery.compose.rememberIsFetching
+import io.github.abappi19.kmpquery.compose.rememberIsMutating
 import io.github.abappi19.kmpquery.compose.rememberMutation
 import io.github.abappi19.kmpquery.compose.rememberQuery
 import io.github.abappi19.kmpquery.sample.data.Post
@@ -29,7 +29,6 @@ import kotlinx.coroutines.launch
 import io.github.abappi19.kmpquery.sample.data.Connectivity
 import io.github.abappi19.kmpquery.sample.data.PostsApi
 import io.github.abappi19.kmpquery.sample.data.queryKeys
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -38,15 +37,8 @@ import kotlin.time.Duration.Companion.seconds
 fun EdgeCasesScreen() {
     val client = LocalQueryClient.current
     val online by Connectivity.online.collectAsStateWithLifecycleCompat()
-    var fetching by remember { mutableIntStateOf(0) }
-    var mutating by remember { mutableIntStateOf(0) }
-    LaunchedEffect(client) {
-        while (true) {
-            fetching = client.isFetching()
-            mutating = client.isMutating()
-            delay(250)
-        }
-    }
+    val fetching = rememberIsFetching()
+    val mutating = rememberIsMutating()
 
     Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
         Text("In flight: $fetching fetching, $mutating mutating")

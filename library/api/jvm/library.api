@@ -157,8 +157,12 @@ public final class io/github/abappi19/kmpquery/QueryClient {
 	public static synthetic fun invalidateQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun isFetching-XNdaXlQ (Ljava/util/List;)I
 	public static synthetic fun isFetching-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
+	public final fun isFetchingFlow-XNdaXlQ (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun isFetchingFlow-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public final fun isMutating-XNdaXlQ (Ljava/util/List;)I
 	public static synthetic fun isMutating-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
+	public final fun isMutatingFlow-XNdaXlQ (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun isMutatingFlow-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public final fun mutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lio/github/abappi19/kmpquery/Mutation;
 	public static synthetic fun mutation$default (Lio/github/abappi19/kmpquery/QueryClient;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/Mutation;
 	public final fun prefetchQuery-eXkSMVs (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

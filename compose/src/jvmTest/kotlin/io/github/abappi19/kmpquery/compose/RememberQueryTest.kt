@@ -97,4 +97,23 @@ class RememberQueryTest {
             waitUntilExactlyOneExists(hasText("saved x"))
             client.close()
         }
+
+    @Test
+    fun `rememberIsFetching follows running fetches`() =
+        runComposeUiTest {
+            val client = QueryClient()
+            val gate = kotlinx.coroutines.CompletableDeferred<String>()
+            setContent {
+                Host {
+                    CompositionLocalProvider(LocalQueryClient provides client) {
+                        rememberQuery(queryKey("a")) { gate.await() }
+                        BasicText("fetching ${rememberIsFetching()}")
+                    }
+                }
+            }
+            waitUntilExactlyOneExists(hasText("fetching 1"))
+            gate.complete("done")
+            waitUntilExactlyOneExists(hasText("fetching 0"))
+            client.close()
+        }
 }

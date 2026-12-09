@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -38,9 +39,12 @@ public class QueryClient
         // Copy-on-write map: thread-safe without a lock. ponytail: no gcTime yet, entries live until close().
         private val entries = MutableStateFlow<Map<QueryKey, QueryEntry>>(emptyMap())
 
+        /** Bumped on every fetchStatus change, so [isFetchingFlow] updates without collecting (and activating) entries. */
+        private val fetchActivity = MutableStateFlow(0L)
+
         private fun entry(key: QueryKey): QueryEntry {
             entries.value[key]?.let { return it }
-            val created = QueryEntry(scope, now, online)
+            val created = QueryEntry(scope, now, online) { fetchActivity.update { it + 1 } }
             var winner = created
             entries.update { m ->
                 winner = m[key] ?: created
@@ -146,6 +150,7 @@ public class QueryClient
         public fun removeQueries(queryKey: QueryKey? = null) {
             val doomed = entries.value.filterKeys { queryKey == null || it.startsWith(queryKey) }
             entries.update { it - doomed.keys }
+            fetchActivity.update { it + 1 }
             doomed.values.forEach { e -> e.persister?.let { scope.launch { it.remove() } } }
         }
 
@@ -274,6 +279,14 @@ public class QueryClient
 
         /** How many entries are fetching right now, only those under [queryKey] when given. */
         public fun isFetching(queryKey: QueryKey? = null): Int = matching(queryKey).count { it.state.value.isFetching }
+
+        /** [isFetching] as a flow that emits on change, like TanStack's `useIsFetching`. */
+        public fun isFetchingFlow(queryKey: QueryKey? = null): Flow<Int> =
+            fetchActivity.map { isFetching(queryKey) }.distinctUntilChanged()
+
+        /** [isMutating] as a flow that emits on change, like TanStack's `useIsMutating`. */
+        public fun isMutatingFlow(mutationKey: QueryKey? = null): Flow<Int> =
+            mutationTracker.pending.map { isMutating(mutationKey) }.distinctUntilChanged()
 
         /** Defaults for queries whose key starts with [queryKey]; more specific ones are applied later and win, as in TanStack. */
         public fun setQueryDefaults(

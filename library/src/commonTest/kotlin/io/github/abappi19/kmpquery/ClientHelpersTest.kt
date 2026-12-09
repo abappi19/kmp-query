@@ -1,6 +1,8 @@
 package io.github.abappi19.kmpquery
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -39,6 +41,25 @@ class ClientHelpersTest {
             testScheduler.advanceTimeBy(101)
             runCurrent()
             assertEquals(0, client.isFetching())
+        }
+
+    @Test
+    fun `isFetchingFlow emits counts and does not make entries active`() =
+        runTest {
+            val client = testClient()
+            val seen = mutableListOf<Int>()
+            backgroundScope.launch { client.isFetchingFlow(queryKey("a")).collect { seen += it } }
+            runCurrent()
+            val q =
+                client.query(queryKey("a")) {
+                    delay(10)
+                    1
+                }
+            runCurrent()
+            assertEquals(0, (q.state as kotlinx.coroutines.flow.MutableStateFlow<*>).subscriptionCount.value)
+            advanceTimeBy(11)
+            runCurrent()
+            assertEquals(listOf(0, 1, 0), seen)
         }
 
     @Test

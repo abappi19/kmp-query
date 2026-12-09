@@ -280,6 +280,7 @@ client.prefetchQuery(queryKey("todos")) { api.getTodos() }          // same, ign
 
 client.isFetching()                           // Int, entries fetching now; also isFetching(key)
 client.isMutating()                           // Int, mutations running; also isMutating(mutationKey)
+client.isFetchingFlow(key)                    // Flow<Int> of the same count; isMutatingFlow(mutationKey) too
 
 client.setQueryDefaults(queryKey("posts")) { staleTime = 1.minutes }
 client.setMutationDefaults<String, Todo>(queryKey("todos")) { retry = 2 }   // matched by mutationKey
@@ -356,6 +357,8 @@ client.query(queryKeys.todos, { persist<List<Todo>>() }) { api.getTodos() }
 | `rememberQuery(key, options) { }` | Returns `QueryResult<T>` (`state: QueryState<T>`, `refetch: () -> Unit`) |
 | `rememberMutation(options) { }` | Returns `Mutation<V, R>`; read `mutation.state.collectAsState()` |
 | `rememberInfiniteQuery(key, infinite, options) { page -> }` | Returns `InfiniteQuery<Page, Param>` |
+| `rememberIsFetching(key = null)` | Number of queries under `key` fetching now, for a global spinner |
+| `rememberIsMutating(mutationKey = null)` | Number of mutations running |
 
 `rememberQuery` and `rememberMutation` also exist as `client.rememberQuery(...)` and `client.rememberMutation(...)` for an explicit client; `rememberInfiniteQuery` is only the extension on `QueryClient`.
 
@@ -402,7 +405,7 @@ Run the library tests with `./gradlew :library:jvmTest` and `:library:linuxX64Te
 | Todos | Persisted list, optimistic add and toggle with rollback (toggling an added todo fails with 404 and rolls back), and `setQueriesData` behind "Complete all" |
 | Posts | `rememberInfiniteQuery` with Load more and Refetch all pages; tapping a post opens a detail with `initialData` from the list and a comments query; their `staleTime` comes from `setQueryDefaults(queryKeys.posts.all)` |
 | Users | `staleTime = Duration.INFINITE` with persistence, and `prefetchQuery` of every user's details |
-| Edge cases | Pretend offline (paused fetch), a failing request with retries, polling every 5 s, a disabled query, a mutation that invalidates the polling query on success, invalidate by key prefix and `refetchQueries(onlyStale)`, `getQueryState`, `getQueriesData` and `fetchQuery` outside composition, and cache controls (`invalidateQueries`, `cancelQueries`, `resetQueries`, `removeQueries`) with `isFetching` and `isMutating` counts |
+| Edge cases | Pretend offline (paused fetch), a failing request with retries, polling every 5 s, a disabled query, a mutation that invalidates the polling query on success, invalidate by key prefix and `refetchQueries(onlyStale)`, `getQueryState`, `getQueriesData` and `fetchQuery` outside composition, and cache controls (`invalidateQueries`, `cancelQueries`, `resetQueries`, `removeQueries`) with `rememberIsFetching` and `rememberIsMutating` counts |
 
 Run it from `sample/`:
 
@@ -436,7 +439,7 @@ Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` 
 | `useMutation` | `rememberMutation`, `client.mutation` |
 | `useInfiniteQuery` | `rememberInfiniteQuery`, `client.infiniteQuery` |
 | query key factory | `KeyGroup` |
-| `isFetching`, `isMutating` | `client.isFetching()`, `client.isMutating()` |
+| `useIsFetching`, `useIsMutating` | `rememberIsFetching()`, `rememberIsMutating()`; `client.isFetchingFlow()`, `client.isMutatingFlow()` outside Compose |
 | `setQueryData`, `getQueryData` | same, plus `setQueriesData`, `getQueriesData`, `getQueryState` |
 | `invalidateQueries`, `refetchQueries`, `removeQueries`, `cancelQueries`, `resetQueries` | same names |
 | `fetchQuery`, `prefetchQuery` | same names |
