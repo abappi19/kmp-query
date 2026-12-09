@@ -61,6 +61,8 @@ client.query(queryKey("todos", userId), { staleTime = 30.seconds; retry = 1 }) {
 | `gcTime` | 5 minutes | How long an entry nobody collects stays cached |
 | `refetchOnMount` | true | Fetch when the query is created and its data is missing or stale |
 | `initialData` | none | `{ value }` to start with when the key has no data; counts as just fetched |
+| `retry` as a function | none | `shouldRetry = { failureCount, error -> ... }` decides per failure and overrides `retry` |
+| `refetchInterval` | none | Refetch this often while something collects the query |
 | `enabled` | true | When false, only `refetch()` fetches |
 
 ### Keys, invalidation, manual data
@@ -73,6 +75,11 @@ client.removeQueries(queryKey("todos"))            // drop from memory and stora
 client.setQueryData(queryKey("todos", 1), todo)    // write as if fetched
 client.getQueryData<Todo>(queryKey("todos", 1))
 todos.refetch()
+client.cancelQueries(queryKey("todos"))            // drop the result of a running fetch (the request isn't aborted)
+client.resetQueries(queryKey("todos"))             // back to no data, refetch the active ones
+client.getQueryState<List<Todo>>(queryKey("todos"))
+val list = client.fetchQuery(queryKey("todos")) { api.getTodos() }   // suspends, returns fresh-enough data or throws
+client.prefetchQuery(queryKey("todos")) { api.getTodos() }           // same, ignores errors
 ```
 
 Key parts are compared by value (strings, numbers, data classes), not joined into a string.
@@ -86,7 +93,7 @@ val addTodo = client.mutation<String, Todo>({
 
 addTodo.mutate("Buy milk")           // fire and forget
 val todo = addTodo.mutateAsync("x")  // suspends, throws on error
-addTodo.state                        // StateFlow<MutationState>: Idle, Pending, Error, Success
+addTodo.state                        // StateFlow<MutationState>: isIdle, isPending, isSuccess, isError, data, error
 ```
 
 Callbacks: `onMutate`, `onSuccess`, `onError`, `onSettled`. What `onMutate` returns arrives as `context` in the others, so an optimistic update can roll back:
