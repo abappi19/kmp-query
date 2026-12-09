@@ -63,6 +63,8 @@ client.query(queryKey("todos", userId), { staleTime = 30.seconds; retry = 1 }) {
 | `initialData` | none | `{ value }` to start with when the key has no data; counts as just fetched |
 | `retry` as a function | none | `shouldRetry = { failureCount, error -> ... }` decides per failure and overrides `retry` |
 | `refetchInterval` | none | Refetch this often while something collects the query |
+| `networkMode` | `Online` | `Online`, `Always` or `OfflineFirst` |
+| `structuralSharing` | true | Keep the old instance when a refetch returns equal data (top level `==`) |
 | `enabled` | true | When false, only `refetch()` fetches |
 
 ### Key builder
@@ -105,6 +107,29 @@ client.prefetchQuery(queryKey("todos")) { api.getTodos() }           // same, ig
 
 Key parts are compared by value (strings, numbers, data classes), not joined into a string.
 
+## Infinite queries
+
+```kotlin
+val feed = client.infiniteQuery(
+    Keys.feed,
+    InfiniteOptions<FeedPage, Int>(
+        initialPageParam = 1,
+        getNextPageParam = { lastPage, _, lastParam, _ -> if (lastPage.hasMore) lastParam + 1 else null },
+    ),
+) { page -> api.feed(page) }
+
+feed.state.value.data?.pages     // InfiniteData(pages, pageParams)
+feed.fetchNextPage(); feed.hasNextPage; feed.isFetchingNextPage
+feed.fetchPreviousPage()         // when getPreviousPageParam is set
+feed.refetch()                   // reloads every loaded page in order
+```
+
+`InfiniteOptions(initialPageParam, getNextPageParam)` takes `(lastPage, allPages, lastParam, allParams) -> Param?`; null means no more pages. `maxPages` keeps a window. In Compose use `client.rememberInfiniteQuery(...)`.
+
+## Network mode
+
+Give the client the app's connectivity as a `StateFlow<Boolean>`: `QueryClient(online = networkMonitor.isOnline)`. `NetworkMode.Online` (default) pauses a query, `fetchStatus = Paused`, while offline and resumes when online, including between retries. `Always` ignores the network, and `OfflineFirst` runs the first attempt offline. Mutations wait the same way. `QueryState.isRestoring` is true while a persisted query loads its stored copy.
+
 ## Mutations
 
 ```kotlin
@@ -117,7 +142,7 @@ val todo = addTodo.mutateAsync("x")  // suspends, throws on error
 addTodo.state                        // StateFlow<MutationState>: isIdle, isPending, isSuccess, isError, data, error
 ```
 
-Callbacks: `onMutate`, `onSuccess`, `onError`, `onSettled`. What `onMutate` returns arrives as `context` in the others, so an optimistic update can roll back:
+Mutation options also take `mutationKey`, `retry`, `retryDelay`, `scope` (same id runs one after another) and `networkMode`; `client.isMutating()`, `client.isFetching()`, `setQueryDefaults` and `setMutationDefaults` apply by key. Callbacks: `onMutate`, `onSuccess`, `onError`, `onSettled`. What `onMutate` returns arrives as `context` in the others, so an optimistic update can roll back:
 
 ```kotlin
 client.mutation<String, Unit>({
@@ -179,9 +204,9 @@ On start the stored copy is shown at once with its original age, then refetched 
 
 `QueryClient(defaultOptions, scope, now)` takes the scope and the clock. In `runTest`, pass `backgroundScope` and `{ testScheduler.currentTime }` to control time.
 
-## Not included yet
+## Not included
 
-Detecting the network by itself (you pass a `connectivity` flow), infinite queries. `placeholderData` and `select` are plain Kotlin on the state: `state.data ?: placeholder`, `state.data?.let(transform)`.
+Detecting the network by itself (you pass the `online` flow), `meta`, `throwOnError` and `notifyOnChangeProps` (React error boundaries and rendering), `queryKeyHashFn` (keys compare by value) (`ensureQueryData` is `fetchQuery` with `staleTime = Duration.INFINITE`). `placeholderData` and `select` are plain Kotlin on the state: `state.data ?: placeholder`, `state.data?.let(transform)`. `useQueries` is a list of `rememberQuery` calls, wrapped in `key(id)` when the list changes. Structural sharing compares the top level only.
 
 ## Migrating from 1.x
 

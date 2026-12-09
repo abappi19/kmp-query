@@ -14,6 +14,10 @@ public final class io/github/abappi19/kmpquery/compose/QueryResult {
 	public final fun getState ()Lio/github/abappi19/kmpquery/QueryState;
 }
 
+public final class io/github/abappi19/kmpquery/compose/RememberInfiniteQueryKt {
+	public static final fun rememberInfiniteQuery-paXXJro (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lio/github/abappi19/kmpquery/InfiniteOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Lio/github/abappi19/kmpquery/InfiniteQuery;
+}
+
 public final class io/github/abappi19/kmpquery/compose/RememberMutationKt {
 	public static final fun rememberMutation (Lio/github/abappi19/kmpquery/QueryClient;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Lio/github/abappi19/kmpquery/Mutation;
 	public static final fun rememberMutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Lio/github/abappi19/kmpquery/Mutation;

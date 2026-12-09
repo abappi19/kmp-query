@@ -89,6 +89,7 @@ final class <#A: kotlin/Any?, #B: kotlin/Any> io.github.abappi19.kmpquery/Infini
     final val state // io.github.abappi19.kmpquery/InfiniteQuery.state|{}state[0]
         final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<io.github.abappi19.kmpquery/QueryState<io.github.abappi19.kmpquery/InfiniteData<#A, #B>>> // io.github.abappi19.kmpquery/InfiniteQuery.state.<get-state>|<get-state>(){}[0]
 
+    final fun fetchIfNeeded() // io.github.abappi19.kmpquery/InfiniteQuery.fetchIfNeeded|fetchIfNeeded(){}[0]
     final fun fetchNextPage() // io.github.abappi19.kmpquery/InfiniteQuery.fetchNextPage|fetchNextPage(){}[0]
     final fun fetchPreviousPage() // io.github.abappi19.kmpquery/InfiniteQuery.fetchPreviousPage|fetchPreviousPage(){}[0]
     final fun refetch() // io.github.abappi19.kmpquery/InfiniteQuery.refetch|refetch(){}[0]

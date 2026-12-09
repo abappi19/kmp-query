@@ -31,6 +31,7 @@ public final class io/github/abappi19/kmpquery/InfiniteOptions {
 }
 
 public final class io/github/abappi19/kmpquery/InfiniteQuery {
+	public final fun fetchIfNeeded ()V
 	public final fun fetchNextPage ()V
 	public final fun fetchPreviousPage ()V
 	public final fun getHasNextPage ()Z

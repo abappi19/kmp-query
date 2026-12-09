@@ -49,6 +49,9 @@ public class InfiniteQuery<Page, Param : Any> internal constructor(
     public val hasNextPage: Boolean get() = state.value.data?.let { next(it) } != null
     public val hasPreviousPage: Boolean get() = state.value.data?.let { previous(it) } != null
 
+    /** Fetches the first page when there is none or the data is stale. Called on creation unless `refetchOnMount` is off. */
+    public fun fetchIfNeeded(): Unit = query.fetchIfNeeded()
+
     /** Refetches every loaded page, one after another. */
     public fun refetch(): Unit = query.refetch()
 
