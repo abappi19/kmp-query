@@ -21,6 +21,7 @@ import io.github.abappi19.kmpquery.compose.rememberIsFetching
 import io.github.abappi19.kmpquery.compose.rememberIsMutating
 import io.github.abappi19.kmpquery.compose.rememberMutation
 import io.github.abappi19.kmpquery.compose.rememberQuery
+import io.github.abappi19.kmpquery.keepPreviousData
 import io.github.abappi19.kmpquery.sample.data.Post
 import io.github.abappi19.kmpquery.sample.data.UsersApi
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,18 @@ fun EdgeCasesScreen() {
             StatusLine(q.state)
             Text("isPaused=${q.state.isPaused}  data=${q.state.data?.title?.take(30)}")
             Button(onClick = q.refetch) { Text("Refetch") }
+        }
+
+        Section("Keep previous data", "Changing the page keeps the old page on screen (isPlaceholderData) until the new one arrives.") {
+            var page by remember { mutableStateOf(1) }
+            val q = rememberQuery(queryKeys.posts.page(page), { placeholderData = keepPreviousData }) { PostsApi.page(page) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { page-- }, enabled = page > 1) { Text("Prev") }
+                Text("Page $page")
+                Button(onClick = { page++ }, enabled = page < 10) { Text("Next") }
+            }
+            StatusLine(q.state)
+            Text("isPlaceholderData=${q.state.isPlaceholderData}  first post: ${q.state.data?.firstOrNull()?.title?.take(30)}")
         }
 
         Section("Failing request", "A 404 retries twice (500 ms apart) then shows the error. Previous data would stay visible.") {

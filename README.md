@@ -129,6 +129,7 @@ The cache. Create one per app and share it. Constructor parameters, all optional
 | `data`, `error` | Last good data, last error. A failed refetch keeps `data` and sets `error` |
 | `dataUpdatedAt` | Epoch milliseconds of the last success or `setQueryData`, 0 if none |
 | `isRestoring` | True while stored data is being read for a persisted query |
+| `isPlaceholderData` | True when `data` comes from `placeholderData` (status is then `Success`) |
 | `isPending`, `isSuccess`, `isError` | From `status` |
 | `isFetching`, `isPaused` | From `fetchStatus` |
 | `isLoading` | Pending and fetching (first load) |
@@ -153,6 +154,7 @@ The cache. Create one per app and share it. Constructor parameters, all optional
 | `structuralSharing` | true | Keep the old instance when a refetch returns equal data |
 | `enabled` | true | When false, only `refetch()` fetches |
 | `initialData` | none | `() -> Any?`, data to start with when the key has none |
+| `placeholderData` | none | `(previousData) -> Any?`, shown by `rememberQuery` while pending; not cached. `keepPreviousData` keeps the last key's data |
 | `serializer` | none | Set through `persist<T>()` to store the data |
 
 ```kotlin
@@ -314,7 +316,16 @@ rememberQuery(key, { enabled = false }) { ... }               // never fetches b
 rememberQuery(key, { initialData = { post }; staleTime = 30.seconds }) { ... }
 ```
 
-`initialData` is used only when the key has no data, and counts as just fetched, so `staleTime` applies to it. `refetchInterval` is taken from the first `query()` call for a key.
+`initialData` is used only when the key has no data, and counts as just fetched, so `staleTime` applies to it.
+
+`placeholderData` is for paging and search, where the key changes and the screen would otherwise go blank. It applies in `rememberQuery` only, is never written to the cache, and gives way to the real data or an error:
+
+```kotlin
+var page by remember { mutableStateOf(1) }
+val posts = rememberQuery(queryKeys.posts.page(page), { placeholderData = keepPreviousData }) { api.posts(page) }
+// posts.state.isPlaceholderData is true while page 2 loads and page 1 is still shown
+```
+ `refetchInterval` is taken from the first `query()` call for a key.
 
 ## Structural sharing
 
@@ -405,7 +416,7 @@ Run the library tests with `./gradlew :library:jvmTest` and `:library:linuxX64Te
 | Todos | Persisted list, optimistic add and toggle with rollback (toggling an added todo fails with 404 and rolls back), and `setQueriesData` behind "Complete all" |
 | Posts | `rememberInfiniteQuery` with Load more and Refetch all pages; tapping a post opens a detail with `initialData` from the list and a comments query; their `staleTime` comes from `setQueryDefaults(queryKeys.posts.all)` |
 | Users | `staleTime = Duration.INFINITE` with persistence, and `prefetchQuery` of every user's details |
-| Edge cases | Pretend offline (paused fetch), a failing request with retries, polling every 5 s, a disabled query, a mutation that invalidates the polling query on success, invalidate by key prefix and `refetchQueries(onlyStale)`, `getQueryState`, `getQueriesData` and `fetchQuery` outside composition, and cache controls (`invalidateQueries`, `cancelQueries`, `resetQueries`, `removeQueries`) with `rememberIsFetching` and `rememberIsMutating` counts |
+| Edge cases | Pretend offline (paused fetch), paging with `keepPreviousData`, a failing request with retries, polling every 5 s, a disabled query, a mutation that invalidates the polling query on success, invalidate by key prefix and `refetchQueries(onlyStale)`, `getQueryState`, `getQueriesData` and `fetchQuery` outside composition, and cache controls (`invalidateQueries`, `cancelQueries`, `resetQueries`, `removeQueries`) with `rememberIsFetching` and `rememberIsMutating` counts |
 
 Run it from `sample/`:
 
@@ -446,7 +457,7 @@ Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` 
 | `setQueryDefaults`, `setMutationDefaults` | same names |
 | `networkMode`, `onlineManager` | `NetworkMode`, the `online` flow on `QueryClient` |
 | `refetchOnWindowFocus`, `refetchOnReconnect` | `QueryClientProvider` on lifecycle resume, and its `connectivity` flow |
-| `staleTime`, `gcTime`, `retry`, `retryDelay`, `refetchInterval`, `enabled`, `initialData`, `structuralSharing` | same option names |
+| `staleTime`, `gcTime`, `retry`, `retryDelay`, `refetchInterval`, `enabled`, `initialData`, `placeholderData`, `structuralSharing` | same option names; `keepPreviousData` too |
 | `persistQueryClient`, persisters | `Persistence`, `QueryPersistor`, `persist<T>()` |
 | `status`, `fetchStatus`, `isPending`, `isLoading`, `isRefetching` | same names on `QueryState` |
 
@@ -478,7 +489,8 @@ KMP Query manages server state. If the app needs a local database it can query b
 
 - Detecting the network by itself: you pass the `online` flow.
 - `meta`, `throwOnError`, `notifyOnChangeProps` (React error boundaries and rendering), `queryKeyHashFn` (keys compare by value).
-- `placeholderData` and `select` are plain Kotlin on the state: `state.data ?: placeholder`, `state.data?.let(transform)`.
+- `select` is plain Kotlin on the state: `state.data?.let(transform)`.
+- `placeholderData` in `rememberInfiniteQuery` and on a plain `client.query` handle.
 - `useQueries` is a list of `rememberQuery` calls, wrapped in `key(id)` when the list changes.
 - Structural sharing compares the top level only.
 - Cancelling stops the fetch coroutine. Requests made with a cancellable client (Ktor, OkHttp, ...) are aborted; blocking calls that ignore cancellation run to the end and their result is dropped.

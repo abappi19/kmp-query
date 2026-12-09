@@ -155,6 +155,8 @@ final class <#A: kotlin/Any?, #B: kotlin/Any?> io.github.abappi19.kmpquery/Mutat
 final class <#A: kotlin/Any?> io.github.abappi19.kmpquery/Query { // io.github.abappi19.kmpquery/Query|null[0]
     final val isStale // io.github.abappi19.kmpquery/Query.isStale|{}isStale[0]
         final fun <get-isStale>(): kotlin/Boolean // io.github.abappi19.kmpquery/Query.isStale.<get-isStale>|<get-isStale>(){}[0]
+    final val options // io.github.abappi19.kmpquery/Query.options|{}options[0]
+        final fun <get-options>(): io.github.abappi19.kmpquery/QueryOptions // io.github.abappi19.kmpquery/Query.options.<get-options>|<get-options>(){}[0]
     final val state // io.github.abappi19.kmpquery/Query.state|{}state[0]
         final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<io.github.abappi19.kmpquery/QueryState<#A>> // io.github.abappi19.kmpquery/Query.state.<get-state>|<get-state>(){}[0]
 
@@ -190,7 +192,7 @@ final class <#A: out kotlin/Any?> io.github.abappi19.kmpquery/MutationState { //
 }
 
 final class <#A: out kotlin/Any?> io.github.abappi19.kmpquery/QueryState { // io.github.abappi19.kmpquery/QueryState|null[0]
-    constructor <init>(io.github.abappi19.kmpquery/QueryStatus = ..., io.github.abappi19.kmpquery/FetchStatus = ..., #A? = ..., kotlin/Throwable? = ..., kotlin/Long = ..., kotlin/Boolean = ...) // io.github.abappi19.kmpquery/QueryState.<init>|<init>(io.github.abappi19.kmpquery.QueryStatus;io.github.abappi19.kmpquery.FetchStatus;1:0?;kotlin.Throwable?;kotlin.Long;kotlin.Boolean){}[0]
+    constructor <init>(io.github.abappi19.kmpquery/QueryStatus = ..., io.github.abappi19.kmpquery/FetchStatus = ..., #A? = ..., kotlin/Throwable? = ..., kotlin/Long = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // io.github.abappi19.kmpquery/QueryState.<init>|<init>(io.github.abappi19.kmpquery.QueryStatus;io.github.abappi19.kmpquery.FetchStatus;1:0?;kotlin.Throwable?;kotlin.Long;kotlin.Boolean;kotlin.Boolean){}[0]
 
     final val data // io.github.abappi19.kmpquery/QueryState.data|{}data[0]
         final fun <get-data>(): #A? // io.github.abappi19.kmpquery/QueryState.data.<get-data>|<get-data>(){}[0]
@@ -210,6 +212,8 @@ final class <#A: out kotlin/Any?> io.github.abappi19.kmpquery/QueryState { // io
         final fun <get-isPaused>(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryState.isPaused.<get-isPaused>|<get-isPaused>(){}[0]
     final val isPending // io.github.abappi19.kmpquery/QueryState.isPending|{}isPending[0]
         final fun <get-isPending>(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryState.isPending.<get-isPending>|<get-isPending>(){}[0]
+    final val isPlaceholderData // io.github.abappi19.kmpquery/QueryState.isPlaceholderData|{}isPlaceholderData[0]
+        final fun <get-isPlaceholderData>(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryState.isPlaceholderData.<get-isPlaceholderData>|<get-isPlaceholderData>(){}[0]
     final val isRefetching // io.github.abappi19.kmpquery/QueryState.isRefetching|{}isRefetching[0]
         final fun <get-isRefetching>(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryState.isRefetching.<get-isRefetching>|<get-isRefetching>(){}[0]
     final val isRestoring // io.github.abappi19.kmpquery/QueryState.isRestoring|{}isRestoring[0]
@@ -225,7 +229,8 @@ final class <#A: out kotlin/Any?> io.github.abappi19.kmpquery/QueryState { // io
     final fun component4(): kotlin/Throwable? // io.github.abappi19.kmpquery/QueryState.component4|component4(){}[0]
     final fun component5(): kotlin/Long // io.github.abappi19.kmpquery/QueryState.component5|component5(){}[0]
     final fun component6(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryState.component6|component6(){}[0]
-    final fun copy(io.github.abappi19.kmpquery/QueryStatus = ..., io.github.abappi19.kmpquery/FetchStatus = ..., #A? = ..., kotlin/Throwable? = ..., kotlin/Long = ..., kotlin/Boolean = ...): io.github.abappi19.kmpquery/QueryState<#A> // io.github.abappi19.kmpquery/QueryState.copy|copy(io.github.abappi19.kmpquery.QueryStatus;io.github.abappi19.kmpquery.FetchStatus;1:0?;kotlin.Throwable?;kotlin.Long;kotlin.Boolean){}[0]
+    final fun component7(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryState.component7|component7(){}[0]
+    final fun copy(io.github.abappi19.kmpquery/QueryStatus = ..., io.github.abappi19.kmpquery/FetchStatus = ..., #A? = ..., kotlin/Throwable? = ..., kotlin/Long = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): io.github.abappi19.kmpquery/QueryState<#A> // io.github.abappi19.kmpquery/QueryState.copy|copy(io.github.abappi19.kmpquery.QueryStatus;io.github.abappi19.kmpquery.FetchStatus;1:0?;kotlin.Throwable?;kotlin.Long;kotlin.Boolean;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.abappi19.kmpquery/QueryState.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.abappi19.kmpquery/QueryState.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.abappi19.kmpquery/QueryState.toString|toString(){}[0]
@@ -272,7 +277,7 @@ final class io.github.abappi19.kmpquery/QueryClient { // io.github.abappi19.kmpq
 }
 
 final class io.github.abappi19.kmpquery/QueryOptions { // io.github.abappi19.kmpquery/QueryOptions|null[0]
-    constructor <init>(kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Function2<kotlin/Int, kotlin/Throwable, kotlin/Boolean>? = ..., kotlin/Function1<kotlin/Int, kotlin.time/Duration> = ..., kotlin.time/Duration? = ..., kotlin.time/Duration = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., io.github.abappi19.kmpquery/NetworkMode = ..., kotlin/Boolean = ..., kotlin/Function0<kotlin/Any?>? = ..., kotlinx.serialization/KSerializer<*>? = ...) // io.github.abappi19.kmpquery/QueryOptions.<init>|<init>(kotlin.time.Duration;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Throwable,kotlin.Boolean>?;kotlin.Function1<kotlin.Int,kotlin.time.Duration>;kotlin.time.Duration?;kotlin.time.Duration;kotlin.Boolean;kotlin.Boolean;io.github.abappi19.kmpquery.NetworkMode;kotlin.Boolean;kotlin.Function0<kotlin.Any?>?;kotlinx.serialization.KSerializer<*>?){}[0]
+    constructor <init>(kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Function2<kotlin/Int, kotlin/Throwable, kotlin/Boolean>? = ..., kotlin/Function1<kotlin/Int, kotlin.time/Duration> = ..., kotlin.time/Duration? = ..., kotlin.time/Duration = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., io.github.abappi19.kmpquery/NetworkMode = ..., kotlin/Boolean = ..., kotlin/Function0<kotlin/Any?>? = ..., kotlin/Function1<kotlin/Any?, kotlin/Any?>? = ..., kotlinx.serialization/KSerializer<*>? = ...) // io.github.abappi19.kmpquery/QueryOptions.<init>|<init>(kotlin.time.Duration;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Throwable,kotlin.Boolean>?;kotlin.Function1<kotlin.Int,kotlin.time.Duration>;kotlin.time.Duration?;kotlin.time.Duration;kotlin.Boolean;kotlin.Boolean;io.github.abappi19.kmpquery.NetworkMode;kotlin.Boolean;kotlin.Function0<kotlin.Any?>?;kotlin.Function1<kotlin.Any?,kotlin.Any?>?;kotlinx.serialization.KSerializer<*>?){}[0]
 
     final var enabled // io.github.abappi19.kmpquery/QueryOptions.enabled|{}enabled[0]
         final fun <get-enabled>(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryOptions.enabled.<get-enabled>|<get-enabled>(){}[0]
@@ -286,6 +291,9 @@ final class io.github.abappi19.kmpquery/QueryOptions { // io.github.abappi19.kmp
     final var networkMode // io.github.abappi19.kmpquery/QueryOptions.networkMode|{}networkMode[0]
         final fun <get-networkMode>(): io.github.abappi19.kmpquery/NetworkMode // io.github.abappi19.kmpquery/QueryOptions.networkMode.<get-networkMode>|<get-networkMode>(){}[0]
         final fun <set-networkMode>(io.github.abappi19.kmpquery/NetworkMode) // io.github.abappi19.kmpquery/QueryOptions.networkMode.<set-networkMode>|<set-networkMode>(io.github.abappi19.kmpquery.NetworkMode){}[0]
+    final var placeholderData // io.github.abappi19.kmpquery/QueryOptions.placeholderData|{}placeholderData[0]
+        final fun <get-placeholderData>(): kotlin/Function1<kotlin/Any?, kotlin/Any?>? // io.github.abappi19.kmpquery/QueryOptions.placeholderData.<get-placeholderData>|<get-placeholderData>(){}[0]
+        final fun <set-placeholderData>(kotlin/Function1<kotlin/Any?, kotlin/Any?>?) // io.github.abappi19.kmpquery/QueryOptions.placeholderData.<set-placeholderData>|<set-placeholderData>(kotlin.Function1<kotlin.Any?,kotlin.Any?>?){}[0]
     final var refetchInterval // io.github.abappi19.kmpquery/QueryOptions.refetchInterval|{}refetchInterval[0]
         final fun <get-refetchInterval>(): kotlin.time/Duration? // io.github.abappi19.kmpquery/QueryOptions.refetchInterval.<get-refetchInterval>|<get-refetchInterval>(){}[0]
         final fun <set-refetchInterval>(kotlin.time/Duration?) // io.github.abappi19.kmpquery/QueryOptions.refetchInterval.<set-refetchInterval>|<set-refetchInterval>(kotlin.time.Duration?){}[0]
@@ -314,7 +322,8 @@ final class io.github.abappi19.kmpquery/QueryOptions { // io.github.abappi19.kmp
     final fun component1(): kotlin.time/Duration // io.github.abappi19.kmpquery/QueryOptions.component1|component1(){}[0]
     final fun component10(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryOptions.component10|component10(){}[0]
     final fun component11(): kotlin/Function0<kotlin/Any?>? // io.github.abappi19.kmpquery/QueryOptions.component11|component11(){}[0]
-    final fun component12(): kotlinx.serialization/KSerializer<*>? // io.github.abappi19.kmpquery/QueryOptions.component12|component12(){}[0]
+    final fun component12(): kotlin/Function1<kotlin/Any?, kotlin/Any?>? // io.github.abappi19.kmpquery/QueryOptions.component12|component12(){}[0]
+    final fun component13(): kotlinx.serialization/KSerializer<*>? // io.github.abappi19.kmpquery/QueryOptions.component13|component13(){}[0]
     final fun component2(): kotlin/Int // io.github.abappi19.kmpquery/QueryOptions.component2|component2(){}[0]
     final fun component3(): kotlin/Function2<kotlin/Int, kotlin/Throwable, kotlin/Boolean>? // io.github.abappi19.kmpquery/QueryOptions.component3|component3(){}[0]
     final fun component4(): kotlin/Function1<kotlin/Int, kotlin.time/Duration> // io.github.abappi19.kmpquery/QueryOptions.component4|component4(){}[0]
@@ -323,7 +332,7 @@ final class io.github.abappi19.kmpquery/QueryOptions { // io.github.abappi19.kmp
     final fun component7(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryOptions.component7|component7(){}[0]
     final fun component8(): kotlin/Boolean // io.github.abappi19.kmpquery/QueryOptions.component8|component8(){}[0]
     final fun component9(): io.github.abappi19.kmpquery/NetworkMode // io.github.abappi19.kmpquery/QueryOptions.component9|component9(){}[0]
-    final fun copy(kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Function2<kotlin/Int, kotlin/Throwable, kotlin/Boolean>? = ..., kotlin/Function1<kotlin/Int, kotlin.time/Duration> = ..., kotlin.time/Duration? = ..., kotlin.time/Duration = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., io.github.abappi19.kmpquery/NetworkMode = ..., kotlin/Boolean = ..., kotlin/Function0<kotlin/Any?>? = ..., kotlinx.serialization/KSerializer<*>? = ...): io.github.abappi19.kmpquery/QueryOptions // io.github.abappi19.kmpquery/QueryOptions.copy|copy(kotlin.time.Duration;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Throwable,kotlin.Boolean>?;kotlin.Function1<kotlin.Int,kotlin.time.Duration>;kotlin.time.Duration?;kotlin.time.Duration;kotlin.Boolean;kotlin.Boolean;io.github.abappi19.kmpquery.NetworkMode;kotlin.Boolean;kotlin.Function0<kotlin.Any?>?;kotlinx.serialization.KSerializer<*>?){}[0]
+    final fun copy(kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Function2<kotlin/Int, kotlin/Throwable, kotlin/Boolean>? = ..., kotlin/Function1<kotlin/Int, kotlin.time/Duration> = ..., kotlin.time/Duration? = ..., kotlin.time/Duration = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., io.github.abappi19.kmpquery/NetworkMode = ..., kotlin/Boolean = ..., kotlin/Function0<kotlin/Any?>? = ..., kotlin/Function1<kotlin/Any?, kotlin/Any?>? = ..., kotlinx.serialization/KSerializer<*>? = ...): io.github.abappi19.kmpquery/QueryOptions // io.github.abappi19.kmpquery/QueryOptions.copy|copy(kotlin.time.Duration;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Throwable,kotlin.Boolean>?;kotlin.Function1<kotlin.Int,kotlin.time.Duration>;kotlin.time.Duration?;kotlin.time.Duration;kotlin.Boolean;kotlin.Boolean;io.github.abappi19.kmpquery.NetworkMode;kotlin.Boolean;kotlin.Function0<kotlin.Any?>?;kotlin.Function1<kotlin.Any?,kotlin.Any?>?;kotlinx.serialization.KSerializer<*>?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.abappi19.kmpquery/QueryOptions.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.abappi19.kmpquery/QueryOptions.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.abappi19.kmpquery/QueryOptions.toString|toString(){}[0]
@@ -352,6 +361,9 @@ open class io.github.abappi19.kmpquery/KeyGroup { // io.github.abappi19.kmpquery
     final fun key(kotlin/Array<out kotlin/Any?>...): kotlin.properties/PropertyDelegateProvider<io.github.abappi19.kmpquery/KeyGroup, kotlin.properties/ReadOnlyProperty<io.github.abappi19.kmpquery/KeyGroup, io.github.abappi19.kmpquery/QueryKey>> // io.github.abappi19.kmpquery/KeyGroup.key|key(kotlin.Array<out|kotlin.Any?>...){}[0]
     final fun keyOf(kotlin/Array<out kotlin/Any?>...): io.github.abappi19.kmpquery/QueryKey // io.github.abappi19.kmpquery/KeyGroup.keyOf|keyOf(kotlin.Array<out|kotlin.Any?>...){}[0]
 }
+
+final val io.github.abappi19.kmpquery/keepPreviousData // io.github.abappi19.kmpquery/keepPreviousData|{}keepPreviousData[0]
+    final fun <get-keepPreviousData>(): kotlin/Function1<kotlin/Any?, kotlin/Any?> // io.github.abappi19.kmpquery/keepPreviousData.<get-keepPreviousData>|<get-keepPreviousData>(){}[0]
 
 final fun io.github.abappi19.kmpquery/queryKey(kotlin/Array<out kotlin/Any?>...): io.github.abappi19.kmpquery/QueryKey // io.github.abappi19.kmpquery/queryKey|queryKey(kotlin.Array<out|kotlin.Any?>...){}[0]
 final inline fun <#A: reified kotlin/Any?> (io.github.abappi19.kmpquery/QueryOptions).io.github.abappi19.kmpquery/persist() // io.github.abappi19.kmpquery/persist|persist@io.github.abappi19.kmpquery.QueryOptions(){0§<kotlin.Any?>}[0]

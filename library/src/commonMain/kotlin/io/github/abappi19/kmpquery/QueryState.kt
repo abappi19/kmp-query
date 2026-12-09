@@ -33,6 +33,8 @@ public data class QueryState<out T>(
     val dataUpdatedAt: Long = 0,
     /** True while stored data is being read for a query that persists; show a placeholder until it clears. */
     val isRestoring: Boolean = false,
+    /** True when [data] comes from `placeholderData`, not from the cache. */
+    val isPlaceholderData: Boolean = false,
 ) {
     val isPending: Boolean get() = status == QueryStatus.Pending
     val isSuccess: Boolean get() = status == QueryStatus.Success

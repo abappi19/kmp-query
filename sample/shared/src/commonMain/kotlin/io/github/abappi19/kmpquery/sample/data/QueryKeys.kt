@@ -12,6 +12,7 @@ object queryKeys : KeyGroup() {
 
     class Posts(prefix: QueryKey) : KeyGroup(prefix) {
         val list by key()
+        val page by keyWith<Int>()
         val detail by keyWith<Int>()
         val comments by keyWith<Int>()
     }

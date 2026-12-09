@@ -5,7 +5,8 @@ import kotlinx.coroutines.flow.StateFlow
 /** A handle on one cache entry, made by [QueryClient.query]. Queries with the same key share state and fetches. */
 public class Query<T> internal constructor(
     private val entry: QueryEntry,
-    private val options: QueryOptions,
+    /** The options this handle was made with, client and key defaults applied. */
+    public val options: QueryOptions,
     private val queryFn: suspend () -> T,
 ) {
     @Suppress("UNCHECKED_CAST")

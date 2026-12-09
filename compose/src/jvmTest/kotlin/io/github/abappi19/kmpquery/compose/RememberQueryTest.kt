@@ -116,4 +116,31 @@ class RememberQueryTest {
             waitUntilExactlyOneExists(hasText("fetching 0"))
             client.close()
         }
+
+    @Test
+    fun `keepPreviousData shows the old key's data until the new key loads`() =
+        runComposeUiTest {
+            val client = QueryClient()
+            val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+            var id by mutableStateOf(1)
+            setContent {
+                Host {
+                    val q =
+                        client.rememberQuery(queryKey("page", id), {
+                            placeholderData =
+                                io.github.abappi19.kmpquery.keepPreviousData
+                        }) {
+                            if (id == 2) gate.await()
+                            "page$id"
+                        }
+                    BasicText("${q.state.data} placeholder=${q.state.isPlaceholderData}")
+                }
+            }
+            waitUntilExactlyOneExists(hasText("page1 placeholder=false"))
+            id = 2
+            waitUntilExactlyOneExists(hasText("page1 placeholder=true"))
+            gate.complete(Unit)
+            waitUntilExactlyOneExists(hasText("page2 placeholder=false"))
+            client.close()
+        }
 }

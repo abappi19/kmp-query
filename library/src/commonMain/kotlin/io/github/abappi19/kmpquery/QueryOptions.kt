@@ -28,8 +28,16 @@ public data class QueryOptions(
     var enabled: Boolean = true,
     /** Data to start with when the key has none, treated as just fetched (so `staleTime` applies). */
     var initialData: (() -> Any?)? = null,
+    /**
+     * Data to show while the query is pending, given the data the same `rememberQuery` showed before (for the previous key).
+     * It isn't cached. Use [keepPreviousData] to keep the old page on screen while the next one loads.
+     */
+    var placeholderData: ((previousData: Any?) -> Any?)? = null,
     /** Set (usually with `persist<T>()`) to store this query's data in the client's [Persistence]. */
     var serializer: KSerializer<*>? = null,
 )
+
+/** `placeholderData = keepPreviousData` shows the previous key's data until the new key's data arrives. */
+public val keepPreviousData: (previousData: Any?) -> Any? = { it }
 
 internal fun defaultRetryDelay(attempt: Int): Duration = minOf(1000L shl minOf(attempt, 5), 30_000L).milliseconds
