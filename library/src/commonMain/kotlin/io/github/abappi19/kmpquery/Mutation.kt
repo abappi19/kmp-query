@@ -13,7 +13,10 @@ public data class MutationState<out R>(
     val data: R? = null,
     val error: Throwable? = null,
 ) {
+    val isIdle: Boolean get() = status == MutationStatus.Idle
     val isPending: Boolean get() = status == MutationStatus.Pending
+    val isSuccess: Boolean get() = status == MutationStatus.Success
+    val isError: Boolean get() = status == MutationStatus.Error
 }
 
 public class MutationOptions<V, R> {

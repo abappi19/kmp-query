@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class MutationTest {
     @Test
@@ -20,6 +21,7 @@ class MutationTest {
 
             assertEquals("n1", m.mutateAsync(1))
             assertEquals(MutationStatus.Success, m.state.value.status)
+            assertTrue(m.state.value.isSuccess)
             assertEquals(listOf("success n1 1", "settled n1 null 1"), log)
         }
 

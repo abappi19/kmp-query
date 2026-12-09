@@ -39,7 +39,10 @@ public final class io/github/abappi19/kmpquery/MutationState {
 	public final fun getError ()Ljava/lang/Throwable;
 	public final fun getStatus ()Lio/github/abappi19/kmpquery/MutationStatus;
 	public fun hashCode ()I
+	public final fun isError ()Z
+	public final fun isIdle ()Z
 	public final fun isPending ()Z
+	public final fun isSuccess ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
