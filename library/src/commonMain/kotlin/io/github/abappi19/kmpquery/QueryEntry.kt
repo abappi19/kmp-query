@@ -122,7 +122,8 @@ internal class QueryEntry(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                if (attempt >= options.retry) throw e
+                val again = options.shouldRetry?.invoke(attempt, e) ?: (attempt < options.retry)
+                if (!again) throw e
                 delay(options.retryDelay(attempt++))
             }
         }

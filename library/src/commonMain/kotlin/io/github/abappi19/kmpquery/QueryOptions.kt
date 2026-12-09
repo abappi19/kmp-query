@@ -11,6 +11,8 @@ public data class QueryOptions(
     var staleTime: Duration = Duration.ZERO,
     /** Retries after the first failure. */
     var retry: Int = 3,
+    /** Decides per failure whether to retry (`failureCount` starts at 0), like TanStack's function form of `retry`. Overrides [retry]. */
+    var shouldRetry: ((failureCount: Int, error: Throwable) -> Boolean)? = null,
     /** Wait before retry number `attempt` (0-based). Default doubles from 1 s up to 30 s. */
     var retryDelay: (attempt: Int) -> Duration = { minOf(1000L shl minOf(it, 5), 30_000L).milliseconds },
     /** How long an entry nobody collects stays in the cache before it is dropped. */

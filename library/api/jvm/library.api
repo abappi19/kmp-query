@@ -112,18 +112,19 @@ public final class io/github/abappi19/kmpquery/QueryKeyKt {
 }
 
 public final class io/github/abappi19/kmpquery/QueryOptions {
-	public synthetic fun <init> (JILkotlin/jvm/functions/Function1;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JILkotlin/jvm/functions/Function1;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-UwyO8pc ()J
 	public final fun component2 ()I
-	public final fun component3 ()Lkotlin/jvm/functions/Function1;
-	public final fun component4-UwyO8pc ()J
-	public final fun component5 ()Z
+	public final fun component3 ()Lkotlin/jvm/functions/Function2;
+	public final fun component4 ()Lkotlin/jvm/functions/Function1;
+	public final fun component5-UwyO8pc ()J
 	public final fun component6 ()Z
-	public final fun component7 ()Lkotlin/jvm/functions/Function0;
-	public final fun component8 ()Lkotlinx/serialization/KSerializer;
-	public final fun copy-m8aoSFM (JILkotlin/jvm/functions/Function1;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;)Lio/github/abappi19/kmpquery/QueryOptions;
-	public static synthetic fun copy-m8aoSFM$default (Lio/github/abappi19/kmpquery/QueryOptions;JILkotlin/jvm/functions/Function1;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/QueryOptions;
+	public final fun component7 ()Z
+	public final fun component8 ()Lkotlin/jvm/functions/Function0;
+	public final fun component9 ()Lkotlinx/serialization/KSerializer;
+	public final fun copy-MGWLX0g (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;)Lio/github/abappi19/kmpquery/QueryOptions;
+	public static synthetic fun copy-MGWLX0g$default (Lio/github/abappi19/kmpquery/QueryOptions;JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/QueryOptions;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEnabled ()Z
 	public final fun getGcTime-UwyO8pc ()J
@@ -132,6 +133,7 @@ public final class io/github/abappi19/kmpquery/QueryOptions {
 	public final fun getRetry ()I
 	public final fun getRetryDelay ()Lkotlin/jvm/functions/Function1;
 	public final fun getSerializer ()Lkotlinx/serialization/KSerializer;
+	public final fun getShouldRetry ()Lkotlin/jvm/functions/Function2;
 	public final fun getStaleTime-UwyO8pc ()J
 	public fun hashCode ()I
 	public final fun setEnabled (Z)V
@@ -141,6 +143,7 @@ public final class io/github/abappi19/kmpquery/QueryOptions {
 	public final fun setRetry (I)V
 	public final fun setRetryDelay (Lkotlin/jvm/functions/Function1;)V
 	public final fun setSerializer (Lkotlinx/serialization/KSerializer;)V
+	public final fun setShouldRetry (Lkotlin/jvm/functions/Function2;)V
 	public final fun setStaleTime-LRDsOJo (J)V
 	public fun toString ()Ljava/lang/String;
 }
