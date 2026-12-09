@@ -36,7 +36,7 @@ public class QueryClient
         private val online: StateFlow<Boolean> = MutableStateFlow(true),
         private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     ) {
-        // Copy-on-write map: thread-safe without a lock. ponytail: no gcTime yet, entries live until close().
+        // Copy-on-write map: thread-safe without a lock. Entries leave through gcTime, removeQueries or close().
         private val entries = MutableStateFlow<Map<QueryKey, QueryEntry>>(emptyMap())
 
         /** Bumped on every fetchStatus change, so [isFetchingFlow] updates without collecting (and activating) entries. */

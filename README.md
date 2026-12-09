@@ -20,6 +20,7 @@ Data fetching and caching for Kotlin Multiplatform, modelled on [TanStack Query]
 - [Sample app](#sample-app)
 - [Building](#building)
 - [TanStack Query mapping](#tanstack-query-mapping)
+- [Compared with other approaches](#compared-with-other-approaches)
 - [Not included](#not-included)
 - [Migrating from 2.0.0](#migrating-from-200)
 - [Migrating from 1.x](#migrating-from-1x)
@@ -30,8 +31,8 @@ Group `dev.axonpack.kmp-query`, package `dev.axonpack.kmpquery`. Versions up to 
 
 ```kotlin
 commonMain.dependencies {
-    implementation("dev.axonpack.kmp-query:kmp-query:2.0.0") // x-release-please-version
-    implementation("dev.axonpack.kmp-query:kmp-query-compose:2.0.0") // optional, Compose bindings; x-release-please-version
+    implementation("dev.axonpack.kmp-query:kmp-query:2.0.1") // x-release-please-version
+    implementation("dev.axonpack.kmp-query:kmp-query-compose:2.0.1") // optional, Compose bindings; x-release-please-version
 }
 ```
 
@@ -106,7 +107,7 @@ The prefix comes from the property name (`posts`), not the class, so a group cla
 | `all` | The group's prefix, for example `["posts"]` |
 | `key()` | A property delegate: prefix plus the property name. `key(vararg extra)` appends fixed extra parts |
 | `keyWith<A>()` | A property delegate giving `(A) -> QueryKey`: prefix, property name, argument |
-| `group(::Nested)` | A nested group whose keys start with prefix plus the property name |
+| `group(::PostKeys)` | A child group, usually a top-level class, whose keys start with the prefix plus the property name |
 | `keyOf(vararg parts)` | A key from the prefix plus any parts, for keys with several arguments: `fun posts(id: String, page: Int) = keyOf("posts", id, page)` |
 
 ### QueryClient
@@ -271,7 +272,7 @@ In Compose use `client.rememberInfiniteQuery(...)`.
 client.invalidateQueries(queryKey("todos"))   // mark stale, refetch the active ones; no key means all
 client.refetchQueries()                       // active queries; refetchQueries(key, onlyStale = true) for stale only
 client.removeQueries(queryKey("todos"))       // drop from memory and storage, e.g. on logout
-client.cancelQueries(queryKey("todos"))       // drop the result of a running fetch; the request isn't aborted
+client.cancelQueries(queryKey("todos"))       // cancel a running fetch (aborts a cancellable request); data stays
 client.resetQueries(queryKey("todos"))        // back to no data, refetch the active ones
 
 client.setQueryData(queryKey("todos", 1), todo)          // write as if just fetched
