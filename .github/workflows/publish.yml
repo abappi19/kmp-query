@@ -14,9 +14,16 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: 21
+      - name: Check the tag matches VERSION_NAME
+        run: |
+          version=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match VERSION_NAME=$version in gradle.properties" >&2
+            exit 1
+          fi
       - name: Publish to MavenCentral
-        # The tag (v2.0.0 or 2.0.0) is the version. Uploads and releases both artifacts, no Central Portal click needed.
-        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache -PreleaseVersion=${GITHUB_REF_NAME#v}
+        # Uploads, signs and releases both artifacts; no Central Portal click needed.
+        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
