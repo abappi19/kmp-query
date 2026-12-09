@@ -93,9 +93,12 @@ Callbacks: `onSuccess`, `onError`, `onSettled`.
 ## Compose
 
 ```kotlin
+// once, near the root
+CompositionLocalProvider(LocalQueryClient provides client) { App() }
+
 @Composable
-fun Todos(client: QueryClient) {
-    val todos = client.rememberQuery(queryKey("todos")) { api.getTodos() }
+fun Todos() {
+    val todos = rememberQuery(queryKey("todos")) { api.getTodos() }
     when {
         todos.state.isPending -> Spinner()
         else -> List(todos.state.data.orEmpty())
@@ -104,7 +107,7 @@ fun Todos(client: QueryClient) {
 }
 ```
 
-`rememberMutation` does the same for mutations.
+The fetch starts from an effect, and collection pauses while the lifecycle is stopped. `rememberMutation` does the same for mutations. Both also exist as `client.rememberQuery(...)` if you pass the client yourself.
 
 ## Persistence
 

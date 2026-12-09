@@ -31,6 +31,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":library"))
             implementation(compose.runtime)
+            implementation(libs.androidx.lifecycle.runtime.compose)
         }
     }
 }

@@ -16,3 +16,10 @@ public fun <V, R> QueryClient.rememberMutation(
     val latestFn = rememberUpdatedState(mutationFn)
     return remember(this) { mutation(options) { latestFn.value(it) } }
 }
+
+/** [rememberMutation] on the client from [LocalQueryClient]. */
+@Composable
+public fun <V, R> rememberMutation(
+    options: MutationOptions<V, R>.() -> Unit = {},
+    mutationFn: suspend (variables: V) -> R,
+): Mutation<V, R> = LocalQueryClient.current.rememberMutation(options, mutationFn)
