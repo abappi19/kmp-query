@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.1](https://github.com/axonpack/kmp-query/compare/kmp-query-2.0.0...kmp-query-2.0.1) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* move to dev.axonpack.kmp-query and the dev.axonpack.kmpquery package
+
+### Features
+
+* move to dev.axonpack.kmp-query and the dev.axonpack.kmpquery package ([1d8ab05](https://github.com/axonpack/kmp-query/commit/1d8ab0584884109c3ef04e770594f9c6c0505d2b))
+
+
+### Miscellaneous Chores
+
+* release 2.0.1 ([87ea542](https://github.com/axonpack/kmp-query/commit/87ea542d9eb444822d706edd3777a881ab61cc88))
+
 ## [2.0.0](https://github.com/abappi19/kmp-query/compare/kmp-query-1.0.0...kmp-query-2.0.0) (2026-12-09)
 
 
