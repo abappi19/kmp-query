@@ -1,5 +1,6 @@
 package io.github.abappi19.kmpquery
 
+import kotlinx.serialization.KSerializer
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -13,4 +14,6 @@ public data class QueryOptions(
     var retryDelay: (attempt: Int) -> Duration = { minOf(1000L shl minOf(it, 5), 30_000L).milliseconds },
     /** When false the query never fetches by itself; `refetch()` still works. */
     var enabled: Boolean = true,
+    /** Set (usually with `persist<T>()`) to store this query's data in the client's [Persistence]. */
+    var serializer: KSerializer<*>? = null,
 )

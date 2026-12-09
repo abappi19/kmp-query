@@ -102,13 +102,32 @@ fun Todos(client: QueryClient) {
 
 `rememberMutation` does the same for mutations.
 
+## Persistence
+
+Wrap the storage the app already uses (multiplatform-settings, DataStore, SQLDelight, a file) in `QueryPersistor`, three suspend calls on JSON strings:
+
+```kotlin
+class SettingsPersistor(private val settings: SuspendSettings) : QueryPersistor {
+    override suspend fun getItem(key: String) = settings.getStringOrNull(key)
+    override suspend fun setItem(key: String, value: String) = settings.putString(key, value)
+    override suspend fun removeItem(key: String) = settings.remove(key)
+}
+
+val client = QueryClient(persistence = Persistence(SettingsPersistor(settings), buster = "v1"))
+
+// Only queries that opt in are stored; the type needs @Serializable.
+client.query(queryKey("todos"), { persist<List<Todo>>() }) { api.getTodos() }
+```
+
+On start the stored copy is shown at once with its original age, then refetched if it's stale. `buster` drops data saved under another value (change it when a type changes), and `maxAge` (default 24 hours) drops old data. Unreadable data is removed and storage errors never fail a query.
+
 ## Testing
 
 `QueryClient(defaultOptions, scope, now)` takes the scope and the clock. In `runTest`, pass `backgroundScope` and `{ testScheduler.currentTime }` to control time.
 
 ## Not included yet
 
-Cache garbage collection (`gcTime`), persistence, refetch on reconnect or focus, `placeholderData`/`initialData`/`select`, infinite queries. Invalidation refetches every query created so far, where TanStack refetches only mounted ones.
+Cache garbage collection (`gcTime`), refetch on reconnect or focus, `placeholderData`/`initialData`/`select`, infinite queries. Invalidation refetches every query created so far, where TanStack refetches only mounted ones.
 
 ## Migrating from 1.x
 

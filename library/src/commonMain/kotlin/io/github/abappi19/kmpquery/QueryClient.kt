@@ -6,6 +6,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.serialization.KSerializer
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -13,11 +15,13 @@ import kotlin.time.ExperimentalTime
  * The cache. Create one per app and share it.
  *
  * @param scope Runs fetches. Tests pass `backgroundScope`; [close] cancels it.
+ * @param persistence Where queries that call `persist()` are saved and restored from. None by default.
  * @param now Epoch milliseconds, for `dataUpdatedAt` and staleness. Tests pass virtual time.
  */
 public class QueryClient @OptIn(ExperimentalTime::class) public constructor(
     private val defaultOptions: QueryOptions = QueryOptions(),
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val persistence: Persistence? = null,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) {
     // Copy-on-write map: thread-safe without a lock. ponytail: no gcTime yet, entries live until close().
@@ -47,7 +51,15 @@ public class QueryClient @OptIn(ExperimentalTime::class) public constructor(
         val entry = entry(queryKey)
         val query = Query(entry, opts, queryFn)
         entry.fetcher = { if (opts.enabled) query.refetch() }
-        query.fetchIfNeeded()
+        val serializer = opts.serializer
+        if (serializer != null && persistence != null) {
+            // Wait for the stored copy first, so the fetch sees its age and doesn't race it.
+            @Suppress("UNCHECKED_CAST")
+            val persister = EntryPersister(persistence, queryKey.storageKey(), serializer as KSerializer<Any?>, now)
+            entry.restoreThen(persister) { query.fetchIfNeeded() }
+        } else {
+            query.fetchIfNeeded()
+        }
         return query
     }
 
@@ -69,7 +81,9 @@ public class QueryClient @OptIn(ExperimentalTime::class) public constructor(
 
     /** Writes [data] as if it had just been fetched. */
     public fun <T> setQueryData(queryKey: QueryKey, data: T) {
-        entry(queryKey).setData(data)
+        val entry = entry(queryKey)
+        entry.setData(data)
+        entry.persister?.let { p -> scope.launch { p.save(data, now()) } }
     }
 
     public fun <V, R> mutation(
