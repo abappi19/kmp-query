@@ -8,23 +8,23 @@ import kotlin.properties.ReadOnlyProperty
  * The property name becomes the key part, so there are no strings to repeat or misspell:
  *
  * ```
- * object Keys : KeyGroup() {
- *     val auth by group(::Auth)
+ * object queryKeys : KeyGroup() {
+ *     val auth by group(::AuthKeys)
  *     val todos by key()
- *
- *     class Auth(prefix: QueryKey) : KeyGroup(prefix) {
- *         val me by key()                       // Keys.auth.me      = ["auth", "me"]
- *         val user by keyWith<String>()         // Keys.auth.user(id) = ["auth", "user", id]
- *         fun posts(id: String, page: Int) = keyOf("posts", id, page)
- *     }
  * }
  *
- * client.query(Keys.auth.me) { ... }
- * client.invalidateQueries(Keys.auth.all)       // everything under "auth"
+ * class AuthKeys(prefix: QueryKey) : KeyGroup(prefix) {
+ *     val me by key()                           // queryKeys.auth.me       = ["auth", "me"]
+ *     val user by keyWith<String>()             // queryKeys.auth.user(id) = ["auth", "user", id]
+ *     fun posts(id: String, page: Int) = keyOf("posts", id, page)
+ * }
+ *
+ * client.query(queryKeys.auth.me) { ... }
+ * client.invalidateQueries(queryKeys.auth.all)  // everything under "auth"
  * ```
  */
 public open class KeyGroup(
-    /** The key every key in this group starts with: `Keys.auth.all` is `["auth"]`. */
+    /** The key every key in this group starts with: `queryKeys.auth.all` is `["auth"]`. */
     public val all: QueryKey = QueryKey(emptyList()),
 ) {
     /** A key made of this group's prefix plus [parts], for keys that take several arguments. */
@@ -44,7 +44,7 @@ public open class KeyGroup(
             ReadOnlyProperty { _, _ -> make }
         }
 
-    /** `val name by group(::Nested)` is a nested group whose keys all start with this prefix plus the property name. */
+    /** `val name by group(::NameKeys)` is a child group whose keys all start with this prefix plus the property name. */
     protected fun <G : KeyGroup> group(
         build: (QueryKey) -> G,
     ): PropertyDelegateProvider<KeyGroup, ReadOnlyProperty<KeyGroup, G>> =

@@ -85,18 +85,20 @@ Declare the keys once and the IDE suggests them. The property name is the key pa
 ```kotlin
 object queryKeys : KeyGroup() {
     val todos by key()                       // queryKeys.todos = ["todos"]
-    val posts by group(::Posts)
+    val posts by group(::PostKeys)
+}
 
-    class Posts(prefix: QueryKey) : KeyGroup(prefix) {
-        val list by key()                    // queryKeys.posts.list      = ["posts", "list"]
-        val detail by keyWith<Int>()         // queryKeys.posts.detail(3) = ["posts", "detail", 3]
-        val comments by keyWith<Int>()
-    }
+class PostKeys(prefix: QueryKey) : KeyGroup(prefix) {
+    val list by key()                        // queryKeys.posts.list      = ["posts", "list"]
+    val detail by keyWith<Int>()             // queryKeys.posts.detail(3) = ["posts", "detail", 3]
+    val comments by keyWith<Int>()
 }
 
 client.query(queryKeys.posts.detail(3)) { api.post(3) }
 client.invalidateQueries(queryKeys.posts.all)   // everything under "posts"
 ```
+
+The prefix comes from the property name (`posts`), not the class, so a group class can live in its own file next to the feature it belongs to.
 
 | Member | Result |
 |---|---|

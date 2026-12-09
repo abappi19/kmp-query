@@ -6,19 +6,19 @@ import kotlin.test.assertTrue
 
 private object Keys : KeyGroup() {
     val todos by key()
-    val auth by group(::Auth)
+    val auth by group(::AuthKeys)
+}
 
-    class Auth(
-        prefix: QueryKey,
-    ) : KeyGroup(prefix) {
-        val me by key()
-        val user by keyWith<String>()
+private class AuthKeys(
+    prefix: QueryKey,
+) : KeyGroup(prefix) {
+    val me by key()
+    val user by keyWith<String>()
 
-        fun posts(
-            id: String,
-            page: Int,
-        ) = keyOf("posts", id, page)
-    }
+    fun posts(
+        id: String,
+        page: Int,
+    ) = keyOf("posts", id, page)
 }
 
 class KeyGroupTest {
