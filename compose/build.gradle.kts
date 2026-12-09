@@ -1,3 +1,5 @@
+@file:OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+
 import com.vanniktech.maven.publish.SonatypeHost
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -32,6 +34,14 @@ kotlin {
             api(project(":library"))
             implementation(compose.runtime)
             implementation(libs.androidx.lifecycle.runtime.compose)
+        }
+        // Compose UI tests run on the desktop JVM, where they need no emulator.
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(compose.uiTest)
+            implementation(compose.foundation)
+            implementation(compose.desktop.currentOs)
+            implementation(libs.kotlinx.coroutines.swing) // Dispatchers.Main on desktop
         }
     }
 }

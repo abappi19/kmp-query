@@ -122,7 +122,7 @@ fun Todos() {
 }
 ```
 
-The fetch starts from an effect, and collection pauses while the lifecycle is stopped. `rememberMutation` does the same for mutations. Both also exist as `client.rememberQuery(...)` if you pass the client yourself.
+The fetch starts from an effect, and collection pauses while the lifecycle is stopped. On desktop the lifecycle needs a window and `Dispatchers.Main` (add `kotlinx-coroutines-swing`), as in any Compose desktop app. `rememberMutation` does the same for mutations. Both also exist as `client.rememberQuery(...)` if you pass the client yourself.
 
 ## Persistence
 
