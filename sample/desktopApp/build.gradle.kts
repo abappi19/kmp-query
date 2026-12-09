@@ -17,11 +17,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "io.github.abappi19.kmpquery.sample.MainKt"
+        mainClass = "dev.axonpack.kmpquery.sample.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "io.github.abappi19.kmpquery.sample"
+            packageName = "dev.axonpack.kmpquery.sample"
             packageVersion = "1.0.0"
         }
     }

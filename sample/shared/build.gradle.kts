@@ -28,7 +28,7 @@ kotlin {
     }
 
     android {
-        namespace = "io.github.abappi19.kmpquery.sample.shared"
+        namespace = "dev.axonpack.kmpquery.sample.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 
@@ -54,8 +54,8 @@ kotlin {
         }
         commonMain.dependencies {
             // The library under test: resolved to ../library and ../compose (see settings.gradle.kts).
-            implementation("io.github.abappi19:kmp-query:2.0.0-SNAPSHOT")
-            implementation("io.github.abappi19:kmp-query-compose:2.0.0-SNAPSHOT")
+            implementation("dev.axonpack.kmp-query:kmp-query:2.0.0-SNAPSHOT")
+            implementation("dev.axonpack.kmp-query:kmp-query-compose:2.0.0-SNAPSHOT")
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

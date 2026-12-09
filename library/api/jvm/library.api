@@ -1,18 +1,18 @@
-public final class io/github/abappi19/kmpquery/FetchStatus : java/lang/Enum {
-	public static final field Fetching Lio/github/abappi19/kmpquery/FetchStatus;
-	public static final field Idle Lio/github/abappi19/kmpquery/FetchStatus;
-	public static final field Paused Lio/github/abappi19/kmpquery/FetchStatus;
+public final class dev/axonpack/kmpquery/FetchStatus : java/lang/Enum {
+	public static final field Fetching Ldev/axonpack/kmpquery/FetchStatus;
+	public static final field Idle Ldev/axonpack/kmpquery/FetchStatus;
+	public static final field Paused Ldev/axonpack/kmpquery/FetchStatus;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/abappi19/kmpquery/FetchStatus;
-	public static fun values ()[Lio/github/abappi19/kmpquery/FetchStatus;
+	public static fun valueOf (Ljava/lang/String;)Ldev/axonpack/kmpquery/FetchStatus;
+	public static fun values ()[Ldev/axonpack/kmpquery/FetchStatus;
 }
 
-public final class io/github/abappi19/kmpquery/InfiniteData {
+public final class dev/axonpack/kmpquery/InfiniteData {
 	public fun <init> (Ljava/util/List;Ljava/util/List;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Ljava/util/List;
-	public final fun copy (Ljava/util/List;Ljava/util/List;)Lio/github/abappi19/kmpquery/InfiniteData;
-	public static synthetic fun copy$default (Lio/github/abappi19/kmpquery/InfiniteData;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/InfiniteData;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Ldev/axonpack/kmpquery/InfiniteData;
+	public static synthetic fun copy$default (Ldev/axonpack/kmpquery/InfiniteData;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Ldev/axonpack/kmpquery/InfiniteData;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getPageParams ()Ljava/util/List;
 	public final fun getPages ()Ljava/util/List;
@@ -20,7 +20,7 @@ public final class io/github/abappi19/kmpquery/InfiniteData {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/abappi19/kmpquery/InfiniteOptions {
+public final class dev/axonpack/kmpquery/InfiniteOptions {
 	public fun <init> (Ljava/lang/Object;Lkotlin/jvm/functions/Function4;)V
 	public final fun getGetNextPageParam ()Lkotlin/jvm/functions/Function4;
 	public final fun getGetPreviousPageParam ()Lkotlin/jvm/functions/Function4;
@@ -30,7 +30,7 @@ public final class io/github/abappi19/kmpquery/InfiniteOptions {
 	public final fun setMaxPages (Ljava/lang/Integer;)V
 }
 
-public final class io/github/abappi19/kmpquery/InfiniteQuery {
+public final class dev/axonpack/kmpquery/InfiniteQuery {
 	public final fun fetchIfNeeded ()V
 	public final fun fetchNextPage ()V
 	public final fun fetchPreviousPage ()V
@@ -42,28 +42,28 @@ public final class io/github/abappi19/kmpquery/InfiniteQuery {
 	public final fun refetch ()V
 }
 
-public class io/github/abappi19/kmpquery/KeyGroup {
+public class dev/axonpack/kmpquery/KeyGroup {
 	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun getAll-xiGockg ()Ljava/util/List;
+	public final fun getAll-wayO_8M ()Ljava/util/List;
 	protected final fun group (Lkotlin/jvm/functions/Function1;)Lkotlin/properties/PropertyDelegateProvider;
 	protected final fun key ([Ljava/lang/Object;)Lkotlin/properties/PropertyDelegateProvider;
-	protected final fun keyOf-50hFK7Q ([Ljava/lang/Object;)Ljava/util/List;
+	protected final fun keyOf-jsBmRjs ([Ljava/lang/Object;)Ljava/util/List;
 	protected final fun keyWith ()Lkotlin/properties/PropertyDelegateProvider;
 }
 
-public final class io/github/abappi19/kmpquery/Mutation {
+public final class dev/axonpack/kmpquery/Mutation {
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun mutate (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
-	public static synthetic fun mutate$default (Lio/github/abappi19/kmpquery/Mutation;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static synthetic fun mutate$default (Ldev/axonpack/kmpquery/Mutation;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 	public final fun mutateAsync (Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun reset ()V
 }
 
-public final class io/github/abappi19/kmpquery/MutationOptions {
+public final class dev/axonpack/kmpquery/MutationOptions {
 	public fun <init> ()V
-	public final fun getMutationKey-FSZB6j8 ()Ljava/util/List;
-	public final fun getNetworkMode ()Lio/github/abappi19/kmpquery/NetworkMode;
+	public final fun getMutationKey-BfKv_wQ ()Ljava/util/List;
+	public final fun getNetworkMode ()Ldev/axonpack/kmpquery/NetworkMode;
 	public final fun getOnError ()Lkotlin/jvm/functions/Function4;
 	public final fun getOnMutate ()Lkotlin/jvm/functions/Function2;
 	public final fun getOnSettled ()Lkotlin/jvm/functions/Function5;
@@ -71,8 +71,8 @@ public final class io/github/abappi19/kmpquery/MutationOptions {
 	public final fun getRetry ()I
 	public final fun getRetryDelay ()Lkotlin/jvm/functions/Function1;
 	public final fun getScope ()Ljava/lang/String;
-	public final fun setMutationKey-XNdaXlQ (Ljava/util/List;)V
-	public final fun setNetworkMode (Lio/github/abappi19/kmpquery/NetworkMode;)V
+	public final fun setMutationKey-xlkNeVU (Ljava/util/List;)V
+	public final fun setNetworkMode (Ldev/axonpack/kmpquery/NetworkMode;)V
 	public final fun setOnError (Lkotlin/jvm/functions/Function4;)V
 	public final fun setOnMutate (Lkotlin/jvm/functions/Function2;)V
 	public final fun setOnSettled (Lkotlin/jvm/functions/Function5;)V
@@ -82,19 +82,19 @@ public final class io/github/abappi19/kmpquery/MutationOptions {
 	public final fun setScope (Ljava/lang/String;)V
 }
 
-public final class io/github/abappi19/kmpquery/MutationState {
+public final class dev/axonpack/kmpquery/MutationState {
 	public fun <init> ()V
-	public fun <init> (Lio/github/abappi19/kmpquery/MutationStatus;Ljava/lang/Object;Ljava/lang/Throwable;)V
-	public synthetic fun <init> (Lio/github/abappi19/kmpquery/MutationStatus;Ljava/lang/Object;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Lio/github/abappi19/kmpquery/MutationStatus;
+	public fun <init> (Ldev/axonpack/kmpquery/MutationStatus;Ljava/lang/Object;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ldev/axonpack/kmpquery/MutationStatus;Ljava/lang/Object;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ldev/axonpack/kmpquery/MutationStatus;
 	public final fun component2 ()Ljava/lang/Object;
 	public final fun component3 ()Ljava/lang/Throwable;
-	public final fun copy (Lio/github/abappi19/kmpquery/MutationStatus;Ljava/lang/Object;Ljava/lang/Throwable;)Lio/github/abappi19/kmpquery/MutationState;
-	public static synthetic fun copy$default (Lio/github/abappi19/kmpquery/MutationState;Lio/github/abappi19/kmpquery/MutationStatus;Ljava/lang/Object;Ljava/lang/Throwable;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/MutationState;
+	public final fun copy (Ldev/axonpack/kmpquery/MutationStatus;Ljava/lang/Object;Ljava/lang/Throwable;)Ldev/axonpack/kmpquery/MutationState;
+	public static synthetic fun copy$default (Ldev/axonpack/kmpquery/MutationState;Ldev/axonpack/kmpquery/MutationStatus;Ljava/lang/Object;Ljava/lang/Throwable;ILjava/lang/Object;)Ldev/axonpack/kmpquery/MutationState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getData ()Ljava/lang/Object;
 	public final fun getError ()Ljava/lang/Throwable;
-	public final fun getStatus ()Lio/github/abappi19/kmpquery/MutationStatus;
+	public final fun getStatus ()Ldev/axonpack/kmpquery/MutationStatus;
 	public fun hashCode ()I
 	public final fun isError ()Z
 	public final fun isIdle ()Z
@@ -103,87 +103,87 @@ public final class io/github/abappi19/kmpquery/MutationState {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/abappi19/kmpquery/MutationStatus : java/lang/Enum {
-	public static final field Error Lio/github/abappi19/kmpquery/MutationStatus;
-	public static final field Idle Lio/github/abappi19/kmpquery/MutationStatus;
-	public static final field Pending Lio/github/abappi19/kmpquery/MutationStatus;
-	public static final field Success Lio/github/abappi19/kmpquery/MutationStatus;
+public final class dev/axonpack/kmpquery/MutationStatus : java/lang/Enum {
+	public static final field Error Ldev/axonpack/kmpquery/MutationStatus;
+	public static final field Idle Ldev/axonpack/kmpquery/MutationStatus;
+	public static final field Pending Ldev/axonpack/kmpquery/MutationStatus;
+	public static final field Success Ldev/axonpack/kmpquery/MutationStatus;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/abappi19/kmpquery/MutationStatus;
-	public static fun values ()[Lio/github/abappi19/kmpquery/MutationStatus;
+	public static fun valueOf (Ljava/lang/String;)Ldev/axonpack/kmpquery/MutationStatus;
+	public static fun values ()[Ldev/axonpack/kmpquery/MutationStatus;
 }
 
-public final class io/github/abappi19/kmpquery/NetworkMode : java/lang/Enum {
-	public static final field Always Lio/github/abappi19/kmpquery/NetworkMode;
-	public static final field OfflineFirst Lio/github/abappi19/kmpquery/NetworkMode;
-	public static final field Online Lio/github/abappi19/kmpquery/NetworkMode;
+public final class dev/axonpack/kmpquery/NetworkMode : java/lang/Enum {
+	public static final field Always Ldev/axonpack/kmpquery/NetworkMode;
+	public static final field OfflineFirst Ldev/axonpack/kmpquery/NetworkMode;
+	public static final field Online Ldev/axonpack/kmpquery/NetworkMode;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/abappi19/kmpquery/NetworkMode;
-	public static fun values ()[Lio/github/abappi19/kmpquery/NetworkMode;
+	public static fun valueOf (Ljava/lang/String;)Ldev/axonpack/kmpquery/NetworkMode;
+	public static fun values ()[Ldev/axonpack/kmpquery/NetworkMode;
 }
 
-public final class io/github/abappi19/kmpquery/Persistence {
-	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryPersistor;Ljava/lang/String;JLkotlinx/serialization/json/Json;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryPersistor;Ljava/lang/String;JLkotlinx/serialization/json/Json;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class dev/axonpack/kmpquery/Persistence {
+	public synthetic fun <init> (Ldev/axonpack/kmpquery/QueryPersistor;Ljava/lang/String;JLkotlinx/serialization/json/Json;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ldev/axonpack/kmpquery/QueryPersistor;Ljava/lang/String;JLkotlinx/serialization/json/Json;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBuster ()Ljava/lang/String;
 	public final fun getJson ()Lkotlinx/serialization/json/Json;
 	public final fun getMaxAge-UwyO8pc ()J
-	public final fun getPersistor ()Lio/github/abappi19/kmpquery/QueryPersistor;
+	public final fun getPersistor ()Ldev/axonpack/kmpquery/QueryPersistor;
 }
 
-public final class io/github/abappi19/kmpquery/Query {
+public final class dev/axonpack/kmpquery/Query {
 	public final fun fetchIfNeeded ()V
-	public final fun getOptions ()Lio/github/abappi19/kmpquery/QueryOptions;
+	public final fun getOptions ()Ldev/axonpack/kmpquery/QueryOptions;
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun isStale ()Z
 	public final fun refetch ()V
 }
 
-public final class io/github/abappi19/kmpquery/QueryClient {
+public final class dev/axonpack/kmpquery/QueryClient {
 	public fun <init> ()V
-	public fun <init> (Lio/github/abappi19/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Lio/github/abappi19/kmpquery/Persistence;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;)V
-	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Lio/github/abappi19/kmpquery/Persistence;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun cancelQueries-XNdaXlQ (Ljava/util/List;)V
-	public static synthetic fun cancelQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public fun <init> (Ldev/axonpack/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Ldev/axonpack/kmpquery/Persistence;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Ldev/axonpack/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Ldev/axonpack/kmpquery/Persistence;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun cancelQueries-xlkNeVU (Ljava/util/List;)V
+	public static synthetic fun cancelQueries-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun close ()V
-	public final fun fetchQuery-eXkSMVs (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun fetchQuery-eXkSMVs$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-	public final fun getQueriesData-XNdaXlQ (Ljava/util/List;)Ljava/util/List;
-	public static synthetic fun getQueriesData-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Ljava/util/List;
-	public final fun getQueryData-ykCWnbM (Ljava/util/List;)Ljava/lang/Object;
-	public final fun getQueryState-ykCWnbM (Ljava/util/List;)Lio/github/abappi19/kmpquery/QueryState;
-	public final fun infiniteQuery-eXkSMVs (Ljava/util/List;Lio/github/abappi19/kmpquery/InfiniteOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lio/github/abappi19/kmpquery/InfiniteQuery;
-	public static synthetic fun infiniteQuery-eXkSMVs$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lio/github/abappi19/kmpquery/InfiniteOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/InfiniteQuery;
-	public final fun invalidateQueries-XNdaXlQ (Ljava/util/List;)V
-	public static synthetic fun invalidateQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
-	public final fun isFetching-XNdaXlQ (Ljava/util/List;)I
-	public static synthetic fun isFetching-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
-	public final fun isFetchingFlow-XNdaXlQ (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
-	public static synthetic fun isFetchingFlow-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
-	public final fun isMutating-XNdaXlQ (Ljava/util/List;)I
-	public static synthetic fun isMutating-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
-	public final fun isMutatingFlow-XNdaXlQ (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
-	public static synthetic fun isMutatingFlow-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
-	public final fun mutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lio/github/abappi19/kmpquery/Mutation;
-	public static synthetic fun mutation$default (Lio/github/abappi19/kmpquery/QueryClient;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/Mutation;
-	public final fun prefetchQuery-eXkSMVs (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun prefetchQuery-eXkSMVs$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-	public final fun query-77FyFvo (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lio/github/abappi19/kmpquery/Query;
-	public static synthetic fun query-77FyFvo$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/Query;
-	public final fun refetchQueries-B-IK6Rc (Ljava/util/List;Z)V
-	public static synthetic fun refetchQueries-B-IK6Rc$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ZILjava/lang/Object;)V
-	public final fun removeQueries-XNdaXlQ (Ljava/util/List;)V
-	public static synthetic fun removeQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
-	public final fun resetQueries-XNdaXlQ (Ljava/util/List;)V
-	public static synthetic fun resetQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
-	public final fun setMutationDefaults-ng2Ok40 (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
-	public final fun setQueriesData-B-IK6Rc (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
-	public final fun setQueryData-ng2Ok40 (Ljava/util/List;Ljava/lang/Object;)V
-	public final fun setQueryDefaults-ng2Ok40 (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public final fun fetchQuery-gkZLcMY (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun fetchQuery-gkZLcMY$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getQueriesData-xlkNeVU (Ljava/util/List;)Ljava/util/List;
+	public static synthetic fun getQueriesData-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Ljava/util/List;
+	public final fun getQueryData-AYVMyzo (Ljava/util/List;)Ljava/lang/Object;
+	public final fun getQueryState-AYVMyzo (Ljava/util/List;)Ldev/axonpack/kmpquery/QueryState;
+	public final fun infiniteQuery-gkZLcMY (Ljava/util/List;Ldev/axonpack/kmpquery/InfiniteOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Ldev/axonpack/kmpquery/InfiniteQuery;
+	public static synthetic fun infiniteQuery-gkZLcMY$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;Ldev/axonpack/kmpquery/InfiniteOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ldev/axonpack/kmpquery/InfiniteQuery;
+	public final fun invalidateQueries-xlkNeVU (Ljava/util/List;)V
+	public static synthetic fun invalidateQueries-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun isFetching-xlkNeVU (Ljava/util/List;)I
+	public static synthetic fun isFetching-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
+	public final fun isFetchingFlow-xlkNeVU (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun isFetchingFlow-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public final fun isMutating-xlkNeVU (Ljava/util/List;)I
+	public static synthetic fun isMutating-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
+	public final fun isMutatingFlow-xlkNeVU (Ljava/util/List;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun isMutatingFlow-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public final fun mutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Ldev/axonpack/kmpquery/Mutation;
+	public static synthetic fun mutation$default (Ldev/axonpack/kmpquery/QueryClient;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ldev/axonpack/kmpquery/Mutation;
+	public final fun prefetchQuery-gkZLcMY (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun prefetchQuery-gkZLcMY$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun query-8TMAZg0 (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ldev/axonpack/kmpquery/Query;
+	public static synthetic fun query-8TMAZg0$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/axonpack/kmpquery/Query;
+	public final fun refetchQueries-DUMIefQ (Ljava/util/List;Z)V
+	public static synthetic fun refetchQueries-DUMIefQ$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ZILjava/lang/Object;)V
+	public final fun removeQueries-xlkNeVU (Ljava/util/List;)V
+	public static synthetic fun removeQueries-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun resetQueries-xlkNeVU (Ljava/util/List;)V
+	public static synthetic fun resetQueries-xlkNeVU$default (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun setMutationDefaults-_OW22Zg (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public final fun setQueriesData-DUMIefQ (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public final fun setQueryData-_OW22Zg (Ljava/util/List;Ljava/lang/Object;)V
+	public final fun setQueryDefaults-_OW22Zg (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
 }
 
-public final class io/github/abappi19/kmpquery/QueryKey {
-	public static final synthetic fun box-impl (Ljava/util/List;)Lio/github/abappi19/kmpquery/QueryKey;
+public final class dev/axonpack/kmpquery/QueryKey {
+	public static final synthetic fun box-impl (Ljava/util/List;)Ldev/axonpack/kmpquery/QueryKey;
 	public static fun constructor-impl (Ljava/util/List;)Ljava/util/List;
 	public fun equals (Ljava/lang/Object;)Z
 	public static fun equals-impl (Ljava/util/List;Ljava/lang/Object;)Z
@@ -191,19 +191,19 @@ public final class io/github/abappi19/kmpquery/QueryKey {
 	public final fun getParts ()Ljava/util/List;
 	public fun hashCode ()I
 	public static fun hashCode-impl (Ljava/util/List;)I
-	public static final fun startsWith-ykCWnbM (Ljava/util/List;Ljava/util/List;)Z
+	public static final fun startsWith-AYVMyzo (Ljava/util/List;Ljava/util/List;)Z
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (Ljava/util/List;)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()Ljava/util/List;
 }
 
-public final class io/github/abappi19/kmpquery/QueryKeyKt {
+public final class dev/axonpack/kmpquery/QueryKeyKt {
 	public static final fun queryKey ([Ljava/lang/Object;)Ljava/util/List;
 }
 
-public final class io/github/abappi19/kmpquery/QueryOptions {
-	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLio/github/abappi19/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLio/github/abappi19/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class dev/axonpack/kmpquery/QueryOptions {
+	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLdev/axonpack/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLdev/axonpack/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-UwyO8pc ()J
 	public final fun component10 ()Z
 	public final fun component11 ()Lkotlin/jvm/functions/Function0;
@@ -216,14 +216,14 @@ public final class io/github/abappi19/kmpquery/QueryOptions {
 	public final fun component6-UwyO8pc ()J
 	public final fun component7 ()Z
 	public final fun component8 ()Z
-	public final fun component9 ()Lio/github/abappi19/kmpquery/NetworkMode;
-	public final fun copy-7A1Xtcc (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLio/github/abappi19/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;)Lio/github/abappi19/kmpquery/QueryOptions;
-	public static synthetic fun copy-7A1Xtcc$default (Lio/github/abappi19/kmpquery/QueryOptions;JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLio/github/abappi19/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/QueryOptions;
+	public final fun component9 ()Ldev/axonpack/kmpquery/NetworkMode;
+	public final fun copy-7A1Xtcc (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLdev/axonpack/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;)Ldev/axonpack/kmpquery/QueryOptions;
+	public static synthetic fun copy-7A1Xtcc$default (Ldev/axonpack/kmpquery/QueryOptions;JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLdev/axonpack/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;ILjava/lang/Object;)Ldev/axonpack/kmpquery/QueryOptions;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEnabled ()Z
 	public final fun getGcTime-UwyO8pc ()J
 	public final fun getInitialData ()Lkotlin/jvm/functions/Function0;
-	public final fun getNetworkMode ()Lio/github/abappi19/kmpquery/NetworkMode;
+	public final fun getNetworkMode ()Ldev/axonpack/kmpquery/NetworkMode;
 	public final fun getPlaceholderData ()Lkotlin/jvm/functions/Function1;
 	public final fun getRefetchInterval-FghU774 ()Lkotlin/time/Duration;
 	public final fun getRefetchOnMount ()Z
@@ -237,7 +237,7 @@ public final class io/github/abappi19/kmpquery/QueryOptions {
 	public final fun setEnabled (Z)V
 	public final fun setGcTime-LRDsOJo (J)V
 	public final fun setInitialData (Lkotlin/jvm/functions/Function0;)V
-	public final fun setNetworkMode (Lio/github/abappi19/kmpquery/NetworkMode;)V
+	public final fun setNetworkMode (Ldev/axonpack/kmpquery/NetworkMode;)V
 	public final fun setPlaceholderData (Lkotlin/jvm/functions/Function1;)V
 	public final fun setRefetchInterval-BwNAW2A (Lkotlin/time/Duration;)V
 	public final fun setRefetchOnMount (Z)V
@@ -250,35 +250,35 @@ public final class io/github/abappi19/kmpquery/QueryOptions {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/abappi19/kmpquery/QueryOptionsKt {
+public final class dev/axonpack/kmpquery/QueryOptionsKt {
 	public static final fun getKeepPreviousData ()Lkotlin/jvm/functions/Function1;
 }
 
-public abstract interface class io/github/abappi19/kmpquery/QueryPersistor {
+public abstract interface class dev/axonpack/kmpquery/QueryPersistor {
 	public abstract fun getItem (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun removeItem (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun setItem (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class io/github/abappi19/kmpquery/QueryState {
+public final class dev/axonpack/kmpquery/QueryState {
 	public fun <init> ()V
-	public fun <init> (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZZ)V
-	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Lio/github/abappi19/kmpquery/QueryStatus;
-	public final fun component2 ()Lio/github/abappi19/kmpquery/FetchStatus;
+	public fun <init> (Ldev/axonpack/kmpquery/QueryStatus;Ldev/axonpack/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZZ)V
+	public synthetic fun <init> (Ldev/axonpack/kmpquery/QueryStatus;Ldev/axonpack/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ldev/axonpack/kmpquery/QueryStatus;
+	public final fun component2 ()Ldev/axonpack/kmpquery/FetchStatus;
 	public final fun component3 ()Ljava/lang/Object;
 	public final fun component4 ()Ljava/lang/Throwable;
 	public final fun component5 ()J
 	public final fun component6 ()Z
 	public final fun component7 ()Z
-	public final fun copy (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZZ)Lio/github/abappi19/kmpquery/QueryState;
-	public static synthetic fun copy$default (Lio/github/abappi19/kmpquery/QueryState;Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZZILjava/lang/Object;)Lio/github/abappi19/kmpquery/QueryState;
+	public final fun copy (Ldev/axonpack/kmpquery/QueryStatus;Ldev/axonpack/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZZ)Ldev/axonpack/kmpquery/QueryState;
+	public static synthetic fun copy$default (Ldev/axonpack/kmpquery/QueryState;Ldev/axonpack/kmpquery/QueryStatus;Ldev/axonpack/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZZILjava/lang/Object;)Ldev/axonpack/kmpquery/QueryState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getData ()Ljava/lang/Object;
 	public final fun getDataUpdatedAt ()J
 	public final fun getError ()Ljava/lang/Throwable;
-	public final fun getFetchStatus ()Lio/github/abappi19/kmpquery/FetchStatus;
-	public final fun getStatus ()Lio/github/abappi19/kmpquery/QueryStatus;
+	public final fun getFetchStatus ()Ldev/axonpack/kmpquery/FetchStatus;
+	public final fun getStatus ()Ldev/axonpack/kmpquery/QueryStatus;
 	public fun hashCode ()I
 	public final fun isError ()Z
 	public final fun isFetching ()Z
@@ -292,12 +292,12 @@ public final class io/github/abappi19/kmpquery/QueryState {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/github/abappi19/kmpquery/QueryStatus : java/lang/Enum {
-	public static final field Error Lio/github/abappi19/kmpquery/QueryStatus;
-	public static final field Pending Lio/github/abappi19/kmpquery/QueryStatus;
-	public static final field Success Lio/github/abappi19/kmpquery/QueryStatus;
+public final class dev/axonpack/kmpquery/QueryStatus : java/lang/Enum {
+	public static final field Error Ldev/axonpack/kmpquery/QueryStatus;
+	public static final field Pending Ldev/axonpack/kmpquery/QueryStatus;
+	public static final field Success Ldev/axonpack/kmpquery/QueryStatus;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/github/abappi19/kmpquery/QueryStatus;
-	public static fun values ()[Lio/github/abappi19/kmpquery/QueryStatus;
+	public static fun valueOf (Ljava/lang/String;)Ldev/axonpack/kmpquery/QueryStatus;
+	public static fun values ()[Ldev/axonpack/kmpquery/QueryStatus;
 }
 

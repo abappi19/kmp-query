@@ -13,11 +13,11 @@ dependencies {
 }
 
 android {
-    namespace = "io.github.abappi19.kmpquery.sample"
+    namespace = "dev.axonpack.kmpquery.sample"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "io.github.abappi19.kmpquery.sample"
+        applicationId = "dev.axonpack.kmpquery.sample"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
