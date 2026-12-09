@@ -2,6 +2,11 @@ public final class io/github/abappi19/kmpquery/compose/LocalQueryClientKt {
 	public static final fun getLocalQueryClient ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
+public final class io/github/abappi19/kmpquery/compose/QueryClientProviderKt {
+	public static final fun QueryClientProvider (Lio/github/abappi19/kmpquery/QueryClient;Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun QueryClientProvider (Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/github/abappi19/kmpquery/compose/QueryResult {
 	public static final field $stable I
 	public fun <init> (Lio/github/abappi19/kmpquery/QueryState;Lkotlin/jvm/functions/Function0;)V

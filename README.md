@@ -109,7 +109,7 @@ client.mutation<String, Unit>({
 
 ```kotlin
 // once, near the root
-CompositionLocalProvider(LocalQueryClient provides client) { App() }
+QueryClientProvider(client) { App() }
 
 @Composable
 fun Todos() {
@@ -122,7 +122,7 @@ fun Todos() {
 }
 ```
 
-The fetch starts from an effect, and collection pauses while the lifecycle is stopped. On desktop the lifecycle needs a window and `Dispatchers.Main` (add `kotlinx-coroutines-swing`), as in any Compose desktop app. `rememberMutation` does the same for mutations. Both also exist as `client.rememberQuery(...)` if you pass the client yourself.
+`QueryClientProvider` provides the client and refetches stale active queries when the lifecycle resumes. Pass `connectivity = flow` (true while online, from your own network monitor) to refetch on reconnect too; `QueryClientProvider { }` with no client creates one and closes it on leave. The fetch starts from an effect, and collection pauses while the lifecycle is stopped. On desktop the lifecycle needs a window and `Dispatchers.Main` (add `kotlinx-coroutines-swing`), as in any Compose desktop app. `rememberMutation` does the same for mutations. Both also exist as `client.rememberQuery(...)` if you pass the client yourself.
 
 ## Persistence
 
@@ -153,7 +153,7 @@ On start the stored copy is shown at once with its original age, then refetched 
 
 ## Not included yet
 
-Automatic refetch on reconnect or focus (call `refetchQueries()` yourself), infinite queries. `placeholderData` and `select` are plain Kotlin on the state: `state.data ?: placeholder`, `state.data?.let(transform)`.
+Detecting the network by itself (you pass a `connectivity` flow), infinite queries. `placeholderData` and `select` are plain Kotlin on the state: `state.data ?: placeholder`, `state.data?.let(transform)`.
 
 ## Migrating from 1.x
 

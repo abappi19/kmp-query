@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -17,7 +16,7 @@ import io.github.abappi19.kmpquery.Persistence
 import io.github.abappi19.kmpquery.QueryClient
 import io.github.abappi19.kmpquery.QueryOptions
 import io.github.abappi19.kmpquery.QueryPersistor
-import io.github.abappi19.kmpquery.compose.LocalQueryClient
+import io.github.abappi19.kmpquery.compose.QueryClientProvider
 import io.github.abappi19.kmpquery.compose.rememberMutation
 import io.github.abappi19.kmpquery.compose.rememberQuery
 import io.github.abappi19.kmpquery.persist
@@ -85,7 +84,7 @@ fun main() =
     application {
         Window(onCloseRequest = ::exitApplication, title = "KMP Query sample") {
             MaterialTheme {
-                CompositionLocalProvider(LocalQueryClient provides client) { Todos() }
+                QueryClientProvider(client) { Todos() }
             }
         }
     }
