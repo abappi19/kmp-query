@@ -442,7 +442,13 @@ Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` 
 
 CI runs on pull requests only, on Ubuntu: `spotlessCheck`, the JVM and Linux tests and the ABI checks. The iOS code is also compiled when a release is published.
 
-Releasing: publish a GitHub release tagged `v2.0.0` (or `2.0.0`). `publish.yml` passes the tag as `-PreleaseVersion`, then uploads, signs and releases `kmp-query` and `kmp-query-compose` to Maven Central. Without the property the version is `2.0.0-SNAPSHOT`.
+Every pull request adds a line under **Unreleased** in `CHANGELOG.md`.
+
+Releasing:
+
+1. In `gradle.properties`, set `VERSION_NAME` to the release version (for example `2.1.0`). In `CHANGELOG.md`, rename **Unreleased** to that version and date.
+2. Merge that change, then publish a GitHub release tagged `v2.1.0` with the changelog section as notes. `publish.yml` checks that the tag matches `VERSION_NAME`, then uploads, signs and releases `kmp-query` and `kmp-query-compose` to Maven Central.
+3. Set `VERSION_NAME` to the next snapshot (`2.2.0-SNAPSHOT`) and add an empty **Unreleased** section.
 
 ## TanStack Query mapping
 
