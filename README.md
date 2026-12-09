@@ -29,8 +29,8 @@ Version `2.0.0-SNAPSHOT` (in development). Group `io.github.abappi19`.
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.abappi19:kmp-query:2.0.0-SNAPSHOT")
-    implementation("io.github.abappi19:kmp-query-compose:2.0.0-SNAPSHOT") // optional, Compose bindings
+    implementation("io.github.abappi19:kmp-query:2.0.0") // x-release-please-version
+    implementation("io.github.abappi19:kmp-query-compose:2.0.0") // optional, Compose bindings; x-release-please-version
 }
 ```
 
@@ -442,7 +442,11 @@ Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` 
 
 CI runs on pull requests only, on Ubuntu: `spotlessCheck`, the JVM and Linux tests and the ABI checks. The iOS code is also compiled when a release is published.
 
-Every pull request adds its change under **Unreleased** in `CHANGELOG.md`. To publish a version, follow [RELEASING.md](RELEASING.md): set `VERSION_NAME` in `gradle.properties`, update the changelog, and push a tag such as `2.1.0`. The tag starts `publish.yml`, which publishes to Maven Central and creates the GitHub release.
+Releases are automated with release-please:
+
+- Title every pull request with a Conventional Commits prefix: `fix: ...` (patch), `feat: ...` (minor), `feat!: ...` (breaking, major). Squash-merge it, so the title is the commit on `main`.
+- Each merge to `main` updates an open release PR that bumps `VERSION_NAME` and writes `CHANGELOG.md` from those titles. Edit that PR's changelog if you want better wording.
+- Merging the release PR tags the version, creates the GitHub release, and publishes `kmp-query` and `kmp-query-compose` to Maven Central.
 
 ## TanStack Query mapping
 
