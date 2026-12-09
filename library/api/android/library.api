@@ -90,10 +90,14 @@ public final class io/github/abappi19/kmpquery/QueryClient {
 	public final fun close ()V
 	public final fun fetchQuery-eXkSMVs (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun fetchQuery-eXkSMVs$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getQueriesData-XNdaXlQ (Ljava/util/List;)Ljava/util/List;
+	public static synthetic fun getQueriesData-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)Ljava/util/List;
 	public final fun getQueryData-ykCWnbM (Ljava/util/List;)Ljava/lang/Object;
 	public final fun getQueryState-ykCWnbM (Ljava/util/List;)Lio/github/abappi19/kmpquery/QueryState;
 	public final fun invalidateQueries-XNdaXlQ (Ljava/util/List;)V
 	public static synthetic fun invalidateQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun isFetching-XNdaXlQ (Ljava/util/List;)I
+	public static synthetic fun isFetching-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
 	public final fun isMutating-XNdaXlQ (Ljava/util/List;)I
 	public static synthetic fun isMutating-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
 	public final fun mutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lio/github/abappi19/kmpquery/Mutation;
@@ -108,7 +112,10 @@ public final class io/github/abappi19/kmpquery/QueryClient {
 	public static synthetic fun removeQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun resetQueries-XNdaXlQ (Ljava/util/List;)V
 	public static synthetic fun resetQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun setMutationDefaults-ng2Ok40 (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public final fun setQueriesData-B-IK6Rc (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
 	public final fun setQueryData-ng2Ok40 (Ljava/util/List;Ljava/lang/Object;)V
+	public final fun setQueryDefaults-ng2Ok40 (Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class io/github/abappi19/kmpquery/QueryKey {

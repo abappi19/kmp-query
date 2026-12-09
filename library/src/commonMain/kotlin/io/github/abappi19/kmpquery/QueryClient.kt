@@ -86,7 +86,19 @@ public class QueryClient
             options: QueryOptions.() -> Unit = {},
             queryFn: suspend () -> T,
         ): Query<T> {
-            val opts = defaultOptions.copy().apply(options)
+            val opts =
+                defaultOptions.copy().apply {
+                    queryDefaults.value
+                        .filter {
+                            queryKey.startsWith(
+                                it.first,
+                            )
+                        }.sortedBy { it.first.parts.size }
+                        .forEach { (_, d) ->
+                            d()
+                        }
+                    options()
+                }
             val entry = entry(queryKey)
             entry.gcTime = opts.gcTime
             opts.initialData?.let { if (entry.state.value.status == QueryStatus.Pending) entry.setData(it()) }
@@ -155,6 +167,9 @@ public class QueryClient
         }
 
         private val mutationTracker = MutationTracker()
+        private val queryDefaults = MutableStateFlow<List<Pair<QueryKey, QueryOptions.() -> Unit>>>(emptyList())
+        private val mutationDefaults =
+            MutableStateFlow<List<Pair<QueryKey, MutationOptions<Any?, Any?>.() -> Unit>>>(emptyList())
 
         /** How many mutations are running, only those under [mutationKey] when given. */
         public fun isMutating(mutationKey: QueryKey? = null): Int =
@@ -163,7 +178,27 @@ public class QueryClient
         public fun <V, R> mutation(
             options: MutationOptions<V, R>.() -> Unit = {},
             mutationFn: suspend (variables: V) -> R,
-        ): Mutation<V, R> = Mutation(scope, MutationOptions<V, R>().apply(options), mutationTracker, mutationFn)
+        ): Mutation<V, R> = Mutation(scope, mutationOptions(options), mutationTracker, mutationFn)
+
+        /** Applies the matching defaults first, then [options], so the caller's values win. */
+        @Suppress("UNCHECKED_CAST")
+        private fun <V, R> mutationOptions(options: MutationOptions<V, R>.() -> Unit): MutationOptions<V, R> {
+            val key = MutationOptions<V, R>().apply(options).mutationKey
+            return MutationOptions<V, R>().apply {
+                if (key != null) {
+                    mutationDefaults.value
+                        .filter {
+                            key.startsWith(
+                                it.first,
+                            )
+                        }.sortedBy { it.first.parts.size }
+                        .forEach { (_, d) ->
+                            (d as MutationOptions<V, R>.() -> Unit)()
+                        }
+                }
+                options()
+            }
+        }
 
         /**
          * Fetches when the data is missing or stale and returns it, or throws the error. Fresh data is returned as is.
@@ -216,6 +251,43 @@ public class QueryClient
         @Suppress("UNCHECKED_CAST")
         public fun <T> getQueryState(queryKey: QueryKey): QueryState<T>? =
             entries.value[queryKey]?.state?.value as QueryState<T>?
+
+        /** The data of every entry under [queryKey] (all when null). */
+        @Suppress("UNCHECKED_CAST")
+        public fun <T> getQueriesData(queryKey: QueryKey? = null): List<Pair<QueryKey, T?>> =
+            entries.value.filterKeys { queryKey == null || it.startsWith(queryKey) }.map { (k, e) ->
+                k to
+                    e.state.value.data as T?
+            }
+
+        /** Rewrites the data of every existing entry under [queryKey] with [updater]; it doesn't create entries. */
+        @Suppress("UNCHECKED_CAST")
+        public fun <T> setQueriesData(
+            queryKey: QueryKey?,
+            updater: (old: T?) -> T,
+        ) {
+            matching(queryKey).forEach { it.write(updater(it.state.value.data as T?)) }
+        }
+
+        /** How many entries are fetching right now, only those under [queryKey] when given. */
+        public fun isFetching(queryKey: QueryKey? = null): Int = matching(queryKey).count { it.state.value.isFetching }
+
+        /** Defaults for queries whose key starts with [queryKey]; more specific ones are applied later and win, as in TanStack. */
+        public fun setQueryDefaults(
+            queryKey: QueryKey,
+            options: QueryOptions.() -> Unit,
+        ) {
+            queryDefaults.update { it + (queryKey to options) }
+        }
+
+        /** Defaults for mutations whose `mutationKey` starts with [queryKey]. */
+        public fun <V, R> setMutationDefaults(
+            queryKey: QueryKey,
+            options: MutationOptions<V, R>.() -> Unit,
+        ) {
+            @Suppress("UNCHECKED_CAST")
+            mutationDefaults.update { it + (queryKey to (options as MutationOptions<Any?, Any?>.() -> Unit)) }
+        }
 
         public fun close() {
             scope.cancel()
