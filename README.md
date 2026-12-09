@@ -60,6 +60,7 @@ client.query(queryKey("todos", userId), { staleTime = 30.seconds; retry = 1 }) {
 | `retryDelay` | 1 s, doubling, max 30 s | Wait before each retry |
 | `gcTime` | 5 minutes | How long an entry nobody collects stays cached |
 | `refetchOnMount` | true | Fetch when the query is created and its data is missing or stale |
+| `initialData` | none | `{ value }` to start with when the key has no data; counts as just fetched |
 | `enabled` | true | When false, only `refetch()` fetches |
 
 ### Keys, invalidation, manual data
@@ -88,7 +89,21 @@ val todo = addTodo.mutateAsync("x")  // suspends, throws on error
 addTodo.state                        // StateFlow<MutationState>: Idle, Pending, Error, Success
 ```
 
-Callbacks: `onSuccess`, `onError`, `onSettled`.
+Callbacks: `onMutate`, `onSuccess`, `onError`, `onSettled`. What `onMutate` returns arrives as `context` in the others, so an optimistic update can roll back:
+
+```kotlin
+client.mutation<String, Unit>({
+    onMutate = { title ->
+        val before = client.getQueryData<List<Todo>>(queryKey("todos"))
+        client.setQueryData(queryKey("todos"), before.orEmpty() + Todo(title))
+        before
+    }
+    onError = { _, _, before -> client.setQueryData(queryKey("todos"), before as List<Todo>?) }
+    onSettled = { _, _, _, _ -> client.invalidateQueries(queryKey("todos")) }
+}) { title -> api.addTodo(title) }
+```
+
+`setQueryData` wins over a fetch that is already running, so a late response can't undo the optimistic value.
 
 ## Compose
 
@@ -134,7 +149,7 @@ On start the stored copy is shown at once with its original age, then refetched 
 
 ## Not included yet
 
-Automatic refetch on reconnect or focus (call `refetchQueries()` yourself), `onMutate`, `placeholderData`/`initialData`/`select`, infinite queries.
+Automatic refetch on reconnect or focus (call `refetchQueries()` yourself), infinite queries. `placeholderData` and `select` are plain Kotlin on the state: `state.data ?: placeholder`, `state.data?.let(transform)`.
 
 ## Migrating from 1.x
 

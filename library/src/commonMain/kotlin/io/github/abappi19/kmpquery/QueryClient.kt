@@ -67,6 +67,7 @@ public class QueryClient @OptIn(ExperimentalTime::class) public constructor(
         val opts = defaultOptions.copy().apply(options)
         val entry = entry(queryKey)
         entry.gcTime = opts.gcTime
+        opts.initialData?.let { if (entry.state.value.status == QueryStatus.Pending) entry.setData(it()) }
         val query = Query(entry, opts, queryFn)
         entry.fetcher = { if (opts.enabled) query.refetch() }
         val serializer = opts.serializer
@@ -107,10 +108,10 @@ public class QueryClient @OptIn(ExperimentalTime::class) public constructor(
     @Suppress("UNCHECKED_CAST")
     public fun <T> getQueryData(queryKey: QueryKey): T? = entries.value[queryKey]?.state?.value?.data as T?
 
-    /** Writes [data] as if it had just been fetched. */
+    /** Writes [data] as if it had just been fetched. Wins over any fetch already running, which makes optimistic updates safe. */
     public fun <T> setQueryData(queryKey: QueryKey, data: T) {
         val entry = entry(queryKey)
-        entry.setData(data)
+        entry.write(data)
         entry.persister?.let { p -> scope.launch { p.save(data, now()) } }
     }
 

@@ -11,8 +11,8 @@ class MutationTest {
     fun `success runs onSuccess then onSettled`() = runTest {
         val log = mutableListOf<String>()
         val m = testClient().mutation<Int, String>({
-            onSuccess = { d, v -> log += "success $d $v" }
-            onSettled = { d, e, v -> log += "settled $d $e $v" }
+            onSuccess = { d, v, _ -> log += "success $d $v" }
+            onSettled = { d, e, v, _ -> log += "settled $d $e $v" }
         }) { "n$it" }
         assertEquals(MutationStatus.Idle, m.state.value.status)
 
@@ -24,7 +24,7 @@ class MutationTest {
     @Test
     fun `error runs onError and rethrows`() = runTest {
         var seen: Throwable? = null
-        val m = testClient().mutation<Unit, Unit>({ onError = { e, _ -> seen = e } }) { error("no") }
+        val m = testClient().mutation<Unit, Unit>({ onError = { e, _, _ -> seen = e } }) { error("no") }
         assertFailsWith<IllegalStateException> { m.mutateAsync(Unit) }
         assertEquals(MutationStatus.Error, m.state.value.status)
         assertEquals("no", seen?.message)
@@ -36,7 +36,7 @@ class MutationTest {
         var calls = 0
         watch(client.query(queryKey("todos")) { ++calls })
         runCurrent()
-        client.mutation<Unit, Unit>({ onSuccess = { _, _ -> client.invalidateQueries(queryKey("todos")) } }) { }
+        client.mutation<Unit, Unit>({ onSuccess = { _, _, _ -> client.invalidateQueries(queryKey("todos")) } }) { }
             .mutate(Unit)
         runCurrent()
         assertEquals(2, calls)

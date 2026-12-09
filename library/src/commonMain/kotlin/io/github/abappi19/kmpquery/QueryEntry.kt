@@ -34,6 +34,14 @@ internal class QueryEntry(private val scope: CoroutineScope, private val now: ()
     /** Active means something collects [state], like TanStack's mounted observers. */
     val isActive: Boolean get() = state.subscriptionCount.value > 0
 
+    /** Counts `setQueryData` calls; a fetch that started before one is discarded so the manual write wins. */
+    private val writes = MutableStateFlow(0)
+
+    fun write(data: Any?) {
+        writes.update { it + 1 }
+        setData(data)
+    }
+
     fun invalidate() = invalidations.update { it + 1 }
 
     fun isStale(staleTime: Duration): Boolean {
@@ -60,9 +68,14 @@ internal class QueryEntry(private val scope: CoroutineScope, private val now: ()
     fun fetch(options: QueryOptions, queryFn: suspend () -> Any?) {
         if (state.getAndUpdate { it.copy(fetchStatus = FetchStatus.Fetching) }.isFetching) return
         val epoch = invalidations.value
+        val writesAtStart = writes.value
         scope.launch {
             try {
                 val data = withRetry(options, queryFn)
+                if (writes.value != writesAtStart) {
+                    state.update { it.copy(fetchStatus = FetchStatus.Idle) }
+                    return@launch
+                }
                 setData(data, epoch = epoch)
                 state.update { it.copy(fetchStatus = FetchStatus.Idle) }
                 persister?.save(data, state.value.dataUpdatedAt)

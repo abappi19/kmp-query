@@ -19,6 +19,8 @@ public data class QueryOptions(
     var refetchOnMount: Boolean = true,
     /** When false the query never fetches by itself; `refetch()` still works. */
     var enabled: Boolean = true,
+    /** Data to start with when the key has none, treated as just fetched (so `staleTime` applies). */
+    var initialData: (() -> Any?)? = null,
     /** Set (usually with `persist<T>()`) to store this query's data in the client's [Persistence]. */
     var serializer: KSerializer<*>? = null,
 )
