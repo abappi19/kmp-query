@@ -6,8 +6,6 @@ plugins {
     alias(libs.plugins.mavenPublish)
 }
 
-group = "io.github.abappi19"
-version = providers.gradleProperty("releaseVersion").getOrElse("2.0.0-SNAPSHOT") // the release workflow passes the tag
 
 kotlin {
     explicitApi()
@@ -48,7 +46,6 @@ mavenPublishing {
 
     signAllPublications()
 
-    coordinates(group.toString(), "kmp-query-compose", version.toString())
 
     pom {
         name = "KMP Query Compose"

@@ -29,8 +29,8 @@ Version `2.0.0-SNAPSHOT` (in development). Group `io.github.abappi19`.
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.abappi19:kmp-query:2.0.0-SNAPSHOT")
-    implementation("io.github.abappi19:kmp-query-compose:2.0.0-SNAPSHOT") // optional, Compose bindings
+    implementation("io.github.abappi19:kmp-query:2.0.0") // x-release-please-version
+    implementation("io.github.abappi19:kmp-query-compose:2.0.0") // optional, Compose bindings; x-release-please-version
 }
 ```
 
@@ -438,9 +438,15 @@ For iOS, open `sample/iosApp/iosApp.xcodeproj` in Xcode and run.
 ./gradlew :library:updateLegacyAbi :compose:updateLegacyAbi # regenerate the dump after an intended API change
 ```
 
-Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. CI runs `spotlessCheck`, the JVM and Linux tests and the ABI checks on Ubuntu for every pull request. The iOS simulator tests run on macOS after a merge to `main`, since macOS runners can queue for a long time.
+Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. Before opening a pull request, run `./check.sh`. It runs what CI runs, plus the iOS simulator tests on a Mac, the Linux tests on Linux, and the wasm compile. Extra Gradle flags pass through (`./check.sh --rerun-tasks`).
 
-Releasing: publish a GitHub release tagged `v2.0.0` (or `2.0.0`). `publish.yml` passes the tag as `-PreleaseVersion`, then uploads, signs and releases `kmp-query` and `kmp-query-compose` to Maven Central. Without the property the version is `2.0.0-SNAPSHOT`.
+CI runs on pull requests only, on Ubuntu: `spotlessCheck`, the JVM and Linux tests and the ABI checks. The iOS code is also compiled when a release is published.
+
+Releases are automated with release-please:
+
+- Title every pull request with a Conventional Commits prefix: `fix: ...` (patch), `feat: ...` (minor), `feat!: ...` (breaking, major). Squash-merge it, so the title is the commit on `main`.
+- Each merge to `main` updates an open release PR that bumps `VERSION_NAME` and writes `CHANGELOG.md` from those titles. Edit that PR's changelog if you want better wording.
+- Merging the release PR tags the version, creates the GitHub release, and publishes `kmp-query` and `kmp-query-compose` to Maven Central.
 
 ## TanStack Query mapping
 

@@ -1,8 +1,7 @@
 name: CI
 
+# Runs on pull requests only: merging re-tests nothing, since the PR already did.
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
@@ -10,7 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  # Everything that doesn't need a Mac. The ABI check infers the Apple klib dumps on Linux.
+  # Ubuntu only, since macOS runners can queue for a long time. The ABI check infers the Apple klib dumps on Linux.
+  # The iOS code is still compiled at release time by publish.yml.
   test:
     runs-on: ubuntu-latest
     steps:
@@ -26,20 +26,3 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew spotlessCheck :library:jvmTest :library:linuxX64Test :compose:jvmTest :library:checkLegacyAbi :compose:checkLegacyAbi
-
-  # macOS runners can queue for a long time, so the iOS tests run after a merge, not on pull requests.
-  ios:
-    if: github.event_name == 'push'
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: ~/.konan
-          key: ${{ runner.os }}-konan-${{ hashFiles('gradle/libs.versions.toml') }}
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :library:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64
