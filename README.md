@@ -508,7 +508,7 @@ KMP Query manages server state. If the app needs a local database it can query b
 
 ## Migrating from 2.0.0
 
-3.0.0 changes only where the library lives; the API is the same.
+2.0.1 changes only where the library lives; the API is the same as 2.0.0.
 
 - Dependency: `io.github.abappi19:kmp-query` → `dev.axonpack.kmp-query:kmp-query`, and `io.github.abappi19:kmp-query-compose` → `dev.axonpack.kmp-query:kmp-query-compose`.
 - Imports: `io.github.abappi19.kmpquery` → `dev.axonpack.kmpquery`. A find-and-replace over your sources does it.
