@@ -1,87 +1,119 @@
-# KMP Query (Kotlin Multiplatform Query)
+# KMP Query
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.abappi19/kmp-query)](https://central.sonatype.com/search?namespace=io.github.abappi19)
 
-A powerful data fetching and caching library for Kotlin Multiplatform, built for speed, simplicity, and reliability.
+Data fetching and caching for Kotlin Multiplatform, modelled on [TanStack Query](https://tanstack.com/query). The names and defaults match, so its documentation mostly applies.
 
-## Features
+Targets: Android, iOS, JVM, Linux (core only), wasmJs.
 
-- Declarative query definition & execution
-- Automatic background refetching
-- Multiplatform caching layer
-- Observables for UI integration
-- Customizable retry policies
-- Automatic garbage collection
-- Type-safe API surface
-
-## Installation
-
-Add the dependency to your common source set:
+## Install
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.abappi19:kmp-query:1.0.0")
+    implementation("io.github.abappi19:kmp-query:2.0.0")
+    implementation("io.github.abappi19:kmp-query-compose:2.0.0") // optional, Compose bindings
 }
 ```
 
-## Basic Usage
+## Queries
+
+Create one `QueryClient` and share it.
 
 ```kotlin
-val queryClient = QueryClient(config = QueryConfig(
-    cacheTime = Duration.minutes(5),
-    staleTime = Duration.seconds(30)
-))
+val client = QueryClient()
 
-// Create query
-val userQuery = queryClient.createQuery(
-    queryKey = listOf("user", userId),
-    queryFn = { fetchUser(userId) }
-)
+val todos = client.query(queryKey("todos")) { api.getTodos() }
 
-// React to state changes
-userQuery.observe { state ->
+todos.state.collect { s ->
     when {
-        state.isLoading -> showLoading()
-        state.isError -> showError(state.error)
-        else -> displayUser(state.data)
+        s.isPending -> showSpinner()          // no data yet
+        s.isError -> showError(s.error)       // s.data is the last good value, if any
+        else -> show(s.data)
     }
-}
-
-// Manual invalidation
-fun updateProfile() {
-    queryClient.invalidateQueries(listOf("user", userId))
+    if (s.isFetching) showRefreshing()        // fetching now, with or without data
 }
 ```
 
-## Advanced Patterns
+`state` is a `StateFlow<QueryState<T>>`:
 
-### Parallel Queries
+| Field | Meaning |
+|---|---|
+| `status` | `Pending` (no data yet), `Error`, `Success` |
+| `fetchStatus` | `Fetching` or `Idle` |
+| `data`, `error` | Last good data, last error |
+| `dataUpdatedAt` | Epoch milliseconds of the last success |
+
+Calling `client.query` with a key that already has data shows that data at once and refetches it if it's stale. Queries with the same key share data and a single request.
+
+### Options
+
+Defaults on `QueryClient(QueryOptions(...))`, overrides per query:
+
 ```kotlin
-val postsQuery = queryClient.createQuery(listOf("posts"), fetchPosts)
-val commentsQuery = queryClient.createQuery(listOf("comments"), fetchComments)
+client.query(queryKey("todos", userId), { staleTime = 30.seconds; retry = 1 }) { api.getTodos(userId) }
+```
 
-// Combine using coroutines
-val combinedData = suspend {
-    awaitAll(postsQuery.await(), commentsQuery.await())
+| Option | Default | Meaning |
+|---|---|---|
+| `staleTime` | 0 | How long data counts as fresh. Fresh data isn't refetched. |
+| `retry` | 3 | Retries after the first failure |
+| `retryDelay` | 1 s, doubling, max 30 s | Wait before each retry |
+| `enabled` | true | When false, only `refetch()` fetches |
+
+### Keys, invalidation, manual data
+
+```kotlin
+client.invalidateQueries(queryKey("todos"))        // every key starting with "todos", refetches them
+client.invalidateQueries()                         // everything
+client.setQueryData(queryKey("todos", 1), todo)    // write as if fetched
+client.getQueryData<Todo>(queryKey("todos", 1))
+todos.refetch()
+```
+
+Key parts are compared by value (strings, numbers, data classes), not joined into a string.
+
+## Mutations
+
+```kotlin
+val addTodo = client.mutation<String, Todo>({
+    onSuccess = { _, _ -> client.invalidateQueries(queryKey("todos")) }
+}) { title -> api.addTodo(title) }
+
+addTodo.mutate("Buy milk")           // fire and forget
+val todo = addTodo.mutateAsync("x")  // suspends, throws on error
+addTodo.state                        // StateFlow<MutationState>: Idle, Pending, Error, Success
+```
+
+Callbacks: `onSuccess`, `onError`, `onSettled`.
+
+## Compose
+
+```kotlin
+@Composable
+fun Todos(client: QueryClient) {
+    val todos = client.rememberQuery(queryKey("todos")) { api.getTodos() }
+    when {
+        todos.state.isPending -> Spinner()
+        else -> List(todos.state.data.orEmpty())
+    }
+    Button(onClick = todos.refetch) { Text("Reload") }
 }
 ```
 
-### Mutations
-```kotlin
-val updateUser = queryClient.createMutation(
-    mutationFn = { user -> api.updateUser(user) },
-    onSuccess = { invalidateUserQueries(it.id) }
-)
-```
+`rememberMutation` does the same for mutations.
 
-[//]: # ()
-[//]: # (## API Reference)
+## Testing
 
-## Contributing
+`QueryClient(defaultOptions, scope, now)` takes the scope and the clock. In `runTest`, pass `backgroundScope` and `{ testScheduler.currentTime }` to control time.
 
-See <mcurl name="CONTRIBUTING.md" url="https://github.com/abappi19/kmp-query/blob/main/CONTRIBUTING.md"></mcurl> for guidelines.
+## Not included yet
+
+Cache garbage collection (`gcTime`), persistence, refetch on reconnect or focus, `placeholderData`/`initialData`/`select`, infinite queries. Invalidation refetches every query created so far, where TanStack refetches only mounted ones.
+
+## Migrating from 1.x
+
+`createQuery`, `CacheMode`, `QueryPersistor`, `QueryManagerConfig` and `rememberCreateQuery` are gone. `CACHE_FIRST` is the default behaviour, `CACHE_ONLY` is `staleTime = Duration.INFINITE`, `NETWORK_ONLY` is `staleTime = 0` (the default). Results are one `state` flow instead of four. The package is now `io.github.abappi19.kmpquery`.
 
 ## License
 
-Distributed under Apache 2.0 License
-
+Apache 2.0
