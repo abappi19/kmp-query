@@ -88,6 +88,21 @@ class LifecycleTest {
         }
 
     @Test
+    fun `refetchQueries with onlyStale skips fresh entries`() =
+        runTest {
+            val client = testClient()
+            var fresh = 0
+            var stale = 0
+            watch(client.query(queryKey("fresh"), { staleTime = kotlin.time.Duration.INFINITE }) { ++fresh })
+            watch(client.query(queryKey("stale")) { ++stale })
+            runCurrent()
+            client.refetchQueries(onlyStale = true)
+            runCurrent()
+            assertEquals(1, fresh)
+            assertEquals(2, stale)
+        }
+
+    @Test
     fun `isLoading and isRefetching`() =
         runTest {
             val client = testClient()

@@ -75,6 +75,7 @@ public class QueryClient
             opts.initialData?.let { if (entry.state.value.status == QueryStatus.Pending) entry.setData(it()) }
             val query = Query(entry, opts, queryFn)
             entry.fetcher = { if (opts.enabled) query.refetch() }
+            entry.staleFetcher = { query.fetchIfNeeded() }
             val serializer = opts.serializer
             if (serializer != null && persistence != null) {
                 // Wait for the stored copy first, so the fetch sees its age and doesn't race it.
@@ -95,9 +96,17 @@ public class QueryClient
             }
         }
 
-        /** Refetches the active entries under [queryKey] (all when null). Call it when the app comes back online or to the foreground. */
-        public fun refetchQueries(queryKey: QueryKey? = null) {
-            matching(queryKey).forEach { if (it.isActive) it.fetcher?.invoke() }
+        /**
+         * Refetches the active entries under [queryKey] (all when null), or only the stale ones with [onlyStale].
+         * `QueryClientProvider` calls it with `onlyStale` when the app resumes or comes back online.
+         */
+        public fun refetchQueries(
+            queryKey: QueryKey? = null,
+            onlyStale: Boolean = false,
+        ) {
+            matching(queryKey).forEach {
+                if (it.isActive) (if (onlyStale) it.staleFetcher else it.fetcher)?.invoke()
+            }
         }
 
         /** Drops the entries under [queryKey] (all when null) from memory and from the persistor, for example on logout. */

@@ -81,8 +81,8 @@ public final class io/github/abappi19/kmpquery/QueryClient {
 	public static synthetic fun mutation$default (Lio/github/abappi19/kmpquery/QueryClient;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/Mutation;
 	public final fun query-77FyFvo (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lio/github/abappi19/kmpquery/Query;
 	public static synthetic fun query-77FyFvo$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/Query;
-	public final fun refetchQueries-XNdaXlQ (Ljava/util/List;)V
-	public static synthetic fun refetchQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun refetchQueries-B-IK6Rc (Ljava/util/List;Z)V
+	public static synthetic fun refetchQueries-B-IK6Rc$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ZILjava/lang/Object;)V
 	public final fun removeQueries-XNdaXlQ (Ljava/util/List;)V
 	public static synthetic fun removeQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun setQueryData-ng2Ok40 (Ljava/util/List;Ljava/lang/Object;)V

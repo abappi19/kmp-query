@@ -30,6 +30,9 @@ internal class QueryEntry(
     /** Latest `queryFn` and options registered for this key, used to refetch. */
     var fetcher: (() -> Unit)? = null
 
+    /** Fetches only when enabled and stale: what mounting a query does. */
+    var staleFetcher: (() -> Unit)? = null
+
     /** Set when the query opted in to persistence. */
     var persister: EntryPersister? = null
     private val restoreJob = MutableStateFlow<Job?>(null)
