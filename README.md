@@ -143,6 +143,10 @@ client.query(queryKey("todos"), { persist<List<Todo>>() }) { api.getTodos() }
 
 On start the stored copy is shown at once with its original age, then refetched if it's stale. `buster` drops data saved under another value (change it when a type changes), and `maxAge` (default 24 hours) drops old data. Unreadable data is removed and storage errors never fail a query.
 
+## Sample
+
+`sample/` is a desktop app with a slow, flaky fake API, file persistence, an optimistic mutation and a refetch button. Run it with `./gradlew :sample:run`.
+
 ## Testing
 
 `QueryClient(defaultOptions, scope, now)` takes the scope and the clock. In `runTest`, pass `backgroundScope` and `{ testScheduler.currentTime }` to control time.
