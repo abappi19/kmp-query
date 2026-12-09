@@ -440,6 +440,8 @@ For iOS, open `sample/iosApp/iosApp.xcodeproj` in Xcode and run.
 
 Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. CI runs the Linux tests and `spotlessCheck` on Ubuntu, and the iOS simulator tests and ABI checks on macOS.
 
+Releasing: publish a GitHub release tagged `v2.0.0` (or `2.0.0`). `publish.yml` passes the tag as `-PreleaseVersion`, then uploads, signs and releases `kmp-query` and `kmp-query-compose` to Maven Central. Without the property the version is `2.0.0-SNAPSHOT`.
+
 ## TanStack Query mapping
 
 | TanStack Query | KMP Query |

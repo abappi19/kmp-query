@@ -15,7 +15,8 @@ jobs:
           distribution: 'zulu'
           java-version: 21
       - name: Publish to MavenCentral
-        run: ./gradlew publishToMavenCentral --no-configuration-cache
+        # The tag (v2.0.0 or 2.0.0) is the version. Uploads and releases both artifacts, no Central Portal click needed.
+        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache -PreleaseVersion=${GITHUB_REF_NAME#v}
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}

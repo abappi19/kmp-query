@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "io.github.abappi19"
-version = "2.0.0-SNAPSHOT"
+version = providers.gradleProperty("releaseVersion").getOrElse("2.0.0-SNAPSHOT") // the release workflow passes the tag
 
 kotlin {
     explicitApi()
