@@ -2,12 +2,15 @@ package io.github.abappi19.kmpquery
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -20,6 +23,8 @@ internal class QueryEntry(
     private val scope: CoroutineScope,
     private val now: () -> Long,
     private val online: StateFlow<Boolean>,
+    /** Called after every fetchStatus change, so the client can publish fetching counts without collecting [state]. */
+    private val onFetchStatus: () -> Unit = {},
 ) {
     val state = MutableStateFlow(QueryState<Any?>())
 
@@ -53,8 +58,32 @@ internal class QueryEntry(
         setData(data)
     }
 
-    /** Drops the result of a fetch that is running; the request itself isn't aborted. */
-    fun cancel() = writes.update { it + 1 }
+    /** The fetch in flight, owned by whoever set it; only the owner moves fetchStatus back to Idle. */
+    private val job = MutableStateFlow<Job?>(null)
+
+    /** Cancels the running fetch's coroutine, which aborts a cancellable request (Ktor, OkHttp, ...), and keeps the data. */
+    fun cancel() {
+        writes.update { it + 1 }
+        job.getAndUpdate { null }?.let {
+            it.cancel()
+            setFetchStatus(FetchStatus.Idle)
+        }
+    }
+
+    private fun setFetchStatus(status: FetchStatus) {
+        state.update { it.copy(fetchStatus = status) }
+        onFetchStatus()
+    }
+
+    /** Ends the fetch [self] with [change] applied, unless it was cancelled and no longer owns the entry. */
+    private fun finish(
+        self: Job,
+        change: (QueryState<Any?>) -> QueryState<Any?> = { it },
+    ) {
+        if (!job.compareAndSet(self, null)) return
+        state.update { change(it).copy(fetchStatus = FetchStatus.Idle) }
+        onFetchStatus()
+    }
 
     /** Back to no data and no error. The next fetch starts fresh even if an old one is still running. */
     fun reset() {
@@ -113,39 +142,43 @@ internal class QueryEntry(
         }
         val epoch = invalidations.value
         val writesAtStart = writes.value
-        scope.launch {
-            try {
-                val fetched = withRetry(options, queryFn)
-                val old = state.value.data
-                val data = if (options.structuralSharing && old != null && old == fetched) old else fetched
-                if (writes.value != writesAtStart) {
-                    state.update { it.copy(fetchStatus = FetchStatus.Idle) }
+        val launched =
+            scope.launch(start = CoroutineStart.LAZY) {
+                val self = coroutineContext.job
+                try {
+                    val fetched = withRetry(options, queryFn)
+                    val old = state.value.data
+                    val data = if (options.structuralSharing && old != null && old == fetched) old else fetched
+                    if (writes.value != writesAtStart) {
+                        finish(self)
+                    } else {
+                        setData(data, epoch = epoch)
+                        finish(self)
+                        persister?.save(data, state.value.dataUpdatedAt)
+                    }
                     if (invalidations.value != epoch) fetcher?.invoke()
-                    return@launch
+                } catch (e: CancellationException) {
+                    finish(self)
+                    throw e
+                } catch (e: Throwable) {
+                    if (writes.value != writesAtStart) {
+                        finish(self)
+                    } else {
+                        finish(self) { it.copy(status = QueryStatus.Error, error = e) }
+                    }
                 }
-                setData(data, epoch = epoch)
-                state.update { it.copy(fetchStatus = FetchStatus.Idle) }
-                persister?.save(data, state.value.dataUpdatedAt)
-                if (invalidations.value != epoch) fetcher?.invoke()
-            } catch (e: CancellationException) {
-                state.update { it.copy(fetchStatus = FetchStatus.Idle) }
-                throw e
-            } catch (e: Throwable) {
-                if (writes.value != writesAtStart) {
-                    state.update { it.copy(fetchStatus = FetchStatus.Idle) }
-                    return@launch
-                }
-                state.update { it.copy(status = QueryStatus.Error, fetchStatus = FetchStatus.Idle, error = e) }
             }
-        }
+        job.value = launched
+        onFetchStatus()
+        launched.start()
     }
 
     /** Shows `Paused` until the client is online again. */
     private suspend fun awaitOnline() {
         if (online.value) return
-        state.update { it.copy(fetchStatus = FetchStatus.Paused) }
+        setFetchStatus(FetchStatus.Paused)
         online.first { it }
-        state.update { it.copy(fetchStatus = FetchStatus.Fetching) }
+        setFetchStatus(FetchStatus.Fetching)
     }
 
     private suspend fun withRetry(

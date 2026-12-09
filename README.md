@@ -478,7 +478,7 @@ KMP Query manages server state. If the app needs a local database it can query b
 - `placeholderData` and `select` are plain Kotlin on the state: `state.data ?: placeholder`, `state.data?.let(transform)`.
 - `useQueries` is a list of `rememberQuery` calls, wrapped in `key(id)` when the list changes.
 - Structural sharing compares the top level only.
-- Cancelling a query drops its result; it doesn't abort the request.
+- Cancelling stops the fetch coroutine. Requests made with a cancellable client (Ktor, OkHttp, ...) are aborted; blocking calls that ignore cancellation run to the end and their result is dropped.
 
 ## Migrating from 1.x
 

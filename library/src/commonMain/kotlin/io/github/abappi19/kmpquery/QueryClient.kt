@@ -238,7 +238,7 @@ public class QueryClient
             }
         }
 
-        /** Drops the result of fetches running for the entries under [queryKey] (all when null); data stays as it is. */
+        /** Cancels fetches running for the entries under [queryKey] (all when null). A cancellable request is aborted; data stays as it is. */
         public fun cancelQueries(queryKey: QueryKey? = null) {
             matching(queryKey).forEach { it.cancel() }
         }

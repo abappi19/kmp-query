@@ -30,6 +30,32 @@ class CancelResetTest {
         }
 
     @Test
+    fun `cancelQueries cancels the queryFn coroutine and a new fetch can start`() =
+        runTest {
+            val client = testClient()
+            var cancelled = false
+            val q =
+                client.query(queryKey("a")) {
+                    try {
+                        delay(100)
+                        "first"
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        cancelled = true
+                        throw e
+                    }
+                }
+            watch(q)
+            runCurrent()
+            client.cancelQueries(queryKey("a"))
+            runCurrent()
+            assertTrue(cancelled)
+            q.refetch()
+            advanceTimeBy(101)
+            runCurrent()
+            assertEquals("first", client.getQueryData<String>(queryKey("a")))
+        }
+
+    @Test
     fun `resetQueries clears data and refetches the active query`() =
         runTest {
             val client = testClient()
