@@ -16,7 +16,7 @@ kotlin {
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs { browser() }
     android {
-        namespace = "io.github.abappi19.kmpquery.compose"
+        namespace = "dev.axonpack.kmpquery.compose"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
@@ -52,7 +52,7 @@ mavenPublishing {
         description = "Compose bindings for KMP Query: rememberQuery, rememberMutation and QueryClientProvider."
         //The missing query & caching solution for Kotlin Multiplatform. Fetch, cache, and persist data seamlessly across platforms.
         inceptionYear = "2025"
-        url = "https://github.com/abappi19/kmp-query/"
+        url = "https://github.com/axonpack/kmp-query/"
         licenses {
             license {
                 name = "The Apache License, Version 2.0"
@@ -68,9 +68,9 @@ mavenPublishing {
             }
         }
         scm {
-            url = "https://github.com/abappi19/kmp-query/"
-            connection = "scm:git:git://github.com/abappi19/kmp-query.git"
-            developerConnection = "scm:git:ssh://git@github.com/abappi19/kmp-query.git"
+            url = "https://github.com/axonpack/kmp-query/"
+            connection = "scm:git:git://github.com/axonpack/kmp-query.git"
+            developerConnection = "scm:git:ssh://git@github.com/axonpack/kmp-query.git"
         }
     }
 }

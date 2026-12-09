@@ -1,6 +1,6 @@
 # KMP Query
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.abappi19/kmp-query)](https://central.sonatype.com/search?namespace=io.github.abappi19)
+[![Maven Central](https://img.shields.io/maven-central/v/dev.axonpack.kmp-query/kmp-query)](https://central.sonatype.com/artifact/dev.axonpack.kmp-query/kmp-query)
 
 Data fetching and caching for Kotlin Multiplatform, modelled on [TanStack Query](https://tanstack.com/query). Names and defaults match, so the TanStack documentation mostly applies. This page documents everything the library has.
 
@@ -21,16 +21,17 @@ Data fetching and caching for Kotlin Multiplatform, modelled on [TanStack Query]
 - [Building](#building)
 - [TanStack Query mapping](#tanstack-query-mapping)
 - [Not included](#not-included)
+- [Migrating from 2.0.0](#migrating-from-200)
 - [Migrating from 1.x](#migrating-from-1x)
 
 ## Install
 
-Version `2.0.0-SNAPSHOT` (in development). Group `io.github.abappi19`.
+Group `dev.axonpack.kmp-query`, package `dev.axonpack.kmpquery`. Versions up to 2.0.0 were published as `io.github.abappi19:kmp-query`, with the package `io.github.abappi19.kmpquery`.
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.abappi19:kmp-query:2.0.0") // x-release-please-version
-    implementation("io.github.abappi19:kmp-query-compose:2.0.0") // optional, Compose bindings; x-release-please-version
+    implementation("dev.axonpack.kmp-query:kmp-query:2.0.0") // x-release-please-version
+    implementation("dev.axonpack.kmp-query:kmp-query-compose:2.0.0") // optional, Compose bindings; x-release-please-version
 }
 ```
 
@@ -360,7 +361,7 @@ client.query(queryKeys.todos, { persist<List<Todo>>() }) { api.getTodos() }
 
 ## Compose
 
-`kmp-query-compose` package `io.github.abappi19.kmpquery.compose`.
+`kmp-query-compose` package `dev.axonpack.kmpquery.compose`.
 
 | Symbol | Use |
 |---|---|
@@ -505,9 +506,17 @@ KMP Query manages server state. If the app needs a local database it can query b
 - Structural sharing compares the top level only.
 - Cancelling stops the fetch coroutine. Requests made with a cancellable client (Ktor, OkHttp, ...) are aborted; blocking calls that ignore cancellation run to the end and their result is dropped.
 
+## Migrating from 2.0.0
+
+3.0.0 changes only where the library lives; the API is the same.
+
+- Dependency: `io.github.abappi19:kmp-query` → `dev.axonpack.kmp-query:kmp-query`, and `io.github.abappi19:kmp-query-compose` → `dev.axonpack.kmp-query:kmp-query-compose`.
+- Imports: `io.github.abappi19.kmpquery` → `dev.axonpack.kmpquery`. A find-and-replace over your sources does it.
+- The repository moved from `abappi19/kmp-query` to `axonpack/kmp-query`; old GitHub links redirect.
+
 ## Migrating from 1.x
 
-`createQuery`, `CacheMode`, `QueryManagerConfig` and `rememberCreateQuery` are gone, and `QueryPersistor` is now the storage interface described above. `CACHE_FIRST` is the default behaviour, `CACHE_ONLY` is `staleTime = Duration.INFINITE`, `NETWORK_ONLY` is `staleTime = 0` (the default). Results are one `state` flow instead of four. The package is now `io.github.abappi19.kmpquery`.
+`createQuery`, `CacheMode`, `QueryManagerConfig` and `rememberCreateQuery` are gone, and `QueryPersistor` is now the storage interface described above. `CACHE_FIRST` is the default behaviour, `CACHE_ONLY` is `staleTime = Duration.INFINITE`, `NETWORK_ONLY` is `staleTime = 0` (the default). Results are one `state` flow instead of four. The package is now `dev.axonpack.kmpquery`.
 
 ## License
 
