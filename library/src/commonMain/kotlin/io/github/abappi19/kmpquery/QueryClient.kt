@@ -5,10 +5,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
@@ -22,105 +22,117 @@ import kotlin.time.ExperimentalTime
  * @param persistence Where queries that call `persist()` are saved and restored from. None by default.
  * @param now Epoch milliseconds, for `dataUpdatedAt` and staleness. Tests pass virtual time.
  */
-public class QueryClient @OptIn(ExperimentalTime::class) public constructor(
-    private val defaultOptions: QueryOptions = QueryOptions(),
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-    private val persistence: Persistence? = null,
-    private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-) {
-    // Copy-on-write map: thread-safe without a lock. ponytail: no gcTime yet, entries live until close().
-    private val entries = MutableStateFlow<Map<QueryKey, QueryEntry>>(emptyMap())
+public class QueryClient
+    @OptIn(ExperimentalTime::class)
+    public constructor(
+        private val defaultOptions: QueryOptions = QueryOptions(),
+        private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        private val persistence: Persistence? = null,
+        private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    ) {
+        // Copy-on-write map: thread-safe without a lock. ponytail: no gcTime yet, entries live until close().
+        private val entries = MutableStateFlow<Map<QueryKey, QueryEntry>>(emptyMap())
 
-    private fun entry(key: QueryKey): QueryEntry {
-        entries.value[key]?.let { return it }
-        val created = QueryEntry(scope, now)
-        var winner = created
-        entries.update { m ->
-            winner = m[key] ?: created
-            if (m.containsKey(key)) m else m + (key to created)
+        private fun entry(key: QueryKey): QueryEntry {
+            entries.value[key]?.let { return it }
+            val created = QueryEntry(scope, now)
+            var winner = created
+            entries.update { m ->
+                winner = m[key] ?: created
+                if (m.containsKey(key)) m else m + (key to created)
+            }
+            if (winner === created) collectGarbage(key, created)
+            return winner
         }
-        if (winner === created) collectGarbage(key, created)
-        return winner
-    }
 
-    /** Drops [entry] once nobody has collected it for its `gcTime`. */
-    private fun collectGarbage(key: QueryKey, entry: QueryEntry) {
-        scope.launch {
-            entry.state.subscriptionCount.map { it == 0 }.distinctUntilChanged().collectLatest { idle ->
-                if (idle && entry.gcTime.isFinite()) {
-                    delay(entry.gcTime)
-                    entries.update { if (it[key] === entry) it - key else it }
+        /** Drops [entry] once nobody has collected it for its `gcTime`. */
+        private fun collectGarbage(
+            key: QueryKey,
+            entry: QueryEntry,
+        ) {
+            scope.launch {
+                entry.state.subscriptionCount.map { it == 0 }.distinctUntilChanged().collectLatest { idle ->
+                    if (idle && entry.gcTime.isFinite()) {
+                        delay(entry.gcTime)
+                        entries.update { if (it[key] === entry) it - key else it }
+                    }
                 }
             }
         }
-    }
 
-    /**
-     * Gets or creates the entry for [queryKey] and fetches when it has no data or the data is stale
-     * (the way TanStack's `useQuery` does on mount). Same key means shared data and a single request.
-     */
-    public fun <T> query(
-        queryKey: QueryKey,
-        options: QueryOptions.() -> Unit = {},
-        queryFn: suspend () -> T,
-    ): Query<T> {
-        val opts = defaultOptions.copy().apply(options)
-        val entry = entry(queryKey)
-        entry.gcTime = opts.gcTime
-        opts.initialData?.let { if (entry.state.value.status == QueryStatus.Pending) entry.setData(it()) }
-        val query = Query(entry, opts, queryFn)
-        entry.fetcher = { if (opts.enabled) query.refetch() }
-        val serializer = opts.serializer
-        if (serializer != null && persistence != null) {
-            // Wait for the stored copy first, so the fetch sees its age and doesn't race it.
-            @Suppress("UNCHECKED_CAST")
-            val persister = EntryPersister(persistence, queryKey.storageKey(), serializer as KSerializer<Any?>, now)
-            entry.restoreThen(persister) { if (opts.refetchOnMount) query.fetchIfNeeded() }
-        } else if (opts.refetchOnMount) {
-            query.fetchIfNeeded()
+        /**
+         * Gets or creates the entry for [queryKey] and fetches when it has no data or the data is stale
+         * (the way TanStack's `useQuery` does on mount). Same key means shared data and a single request.
+         */
+        public fun <T> query(
+            queryKey: QueryKey,
+            options: QueryOptions.() -> Unit = {},
+            queryFn: suspend () -> T,
+        ): Query<T> {
+            val opts = defaultOptions.copy().apply(options)
+            val entry = entry(queryKey)
+            entry.gcTime = opts.gcTime
+            opts.initialData?.let { if (entry.state.value.status == QueryStatus.Pending) entry.setData(it()) }
+            val query = Query(entry, opts, queryFn)
+            entry.fetcher = { if (opts.enabled) query.refetch() }
+            val serializer = opts.serializer
+            if (serializer != null && persistence != null) {
+                // Wait for the stored copy first, so the fetch sees its age and doesn't race it.
+                @Suppress("UNCHECKED_CAST")
+                val persister = EntryPersister(persistence, queryKey.storageKey(), serializer as KSerializer<Any?>, now)
+                entry.restoreThen(persister) { if (opts.refetchOnMount) query.fetchIfNeeded() }
+            } else if (opts.refetchOnMount) {
+                query.fetchIfNeeded()
+            }
+            return query
         }
-        return query
-    }
 
-    /** Marks every entry whose key starts with [queryKey] (all when null) as stale and refetches the active ones. */
-    public fun invalidateQueries(queryKey: QueryKey? = null) {
-        matching(queryKey).forEach { entry ->
-            entry.invalidate()
-            if (entry.isActive) entry.fetcher?.invoke()
+        /** Marks every entry whose key starts with [queryKey] (all when null) as stale and refetches the active ones. */
+        public fun invalidateQueries(queryKey: QueryKey? = null) {
+            matching(queryKey).forEach { entry ->
+                entry.invalidate()
+                if (entry.isActive) entry.fetcher?.invoke()
+            }
+        }
+
+        /** Refetches the active entries under [queryKey] (all when null). Call it when the app comes back online or to the foreground. */
+        public fun refetchQueries(queryKey: QueryKey? = null) {
+            matching(queryKey).forEach { if (it.isActive) it.fetcher?.invoke() }
+        }
+
+        /** Drops the entries under [queryKey] (all when null) from memory and from the persistor, for example on logout. */
+        public fun removeQueries(queryKey: QueryKey? = null) {
+            val doomed = entries.value.filterKeys { queryKey == null || it.startsWith(queryKey) }
+            entries.update { it - doomed.keys }
+            doomed.values.forEach { e -> e.persister?.let { scope.launch { it.remove() } } }
+        }
+
+        private fun matching(queryKey: QueryKey?) =
+            entries.value.filterKeys { queryKey == null || it.startsWith(queryKey) }.values
+
+        @Suppress("UNCHECKED_CAST")
+        public fun <T> getQueryData(queryKey: QueryKey): T? =
+            entries.value[queryKey]
+                ?.state
+                ?.value
+                ?.data as T?
+
+        /** Writes [data] as if it had just been fetched. Wins over any fetch already running, which makes optimistic updates safe. */
+        public fun <T> setQueryData(
+            queryKey: QueryKey,
+            data: T,
+        ) {
+            val entry = entry(queryKey)
+            entry.write(data)
+            entry.persister?.let { p -> scope.launch { p.save(data, now()) } }
+        }
+
+        public fun <V, R> mutation(
+            options: MutationOptions<V, R>.() -> Unit = {},
+            mutationFn: suspend (variables: V) -> R,
+        ): Mutation<V, R> = Mutation(scope, MutationOptions<V, R>().apply(options), mutationFn)
+
+        public fun close() {
+            scope.cancel()
         }
     }
-
-    /** Refetches the active entries under [queryKey] (all when null). Call it when the app comes back online or to the foreground. */
-    public fun refetchQueries(queryKey: QueryKey? = null) {
-        matching(queryKey).forEach { if (it.isActive) it.fetcher?.invoke() }
-    }
-
-    /** Drops the entries under [queryKey] (all when null) from memory and from the persistor, for example on logout. */
-    public fun removeQueries(queryKey: QueryKey? = null) {
-        val doomed = entries.value.filterKeys { queryKey == null || it.startsWith(queryKey) }
-        entries.update { it - doomed.keys }
-        doomed.values.forEach { e -> e.persister?.let { scope.launch { it.remove() } } }
-    }
-
-    private fun matching(queryKey: QueryKey?) =
-        entries.value.filterKeys { queryKey == null || it.startsWith(queryKey) }.values
-
-    @Suppress("UNCHECKED_CAST")
-    public fun <T> getQueryData(queryKey: QueryKey): T? = entries.value[queryKey]?.state?.value?.data as T?
-
-    /** Writes [data] as if it had just been fetched. Wins over any fetch already running, which makes optimistic updates safe. */
-    public fun <T> setQueryData(queryKey: QueryKey, data: T) {
-        val entry = entry(queryKey)
-        entry.write(data)
-        entry.persister?.let { p -> scope.launch { p.save(data, now()) } }
-    }
-
-    public fun <V, R> mutation(
-        options: MutationOptions<V, R>.() -> Unit = {},
-        mutationFn: suspend (variables: V) -> R,
-    ): Mutation<V, R> = Mutation(scope, MutationOptions<V, R>().apply(options), mutationFn)
-
-    public fun close() {
-        scope.cancel()
-    }
-}

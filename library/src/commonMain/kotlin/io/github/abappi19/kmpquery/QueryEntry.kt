@@ -15,7 +15,10 @@ import kotlin.time.Duration.Companion.minutes
  * The cache slot for one key: shared state plus at most one fetch in flight. Typed loosely, [Query] casts back.
  * Shared fields are flows or claimed with compare-and-set, so any thread can call in.
  */
-internal class QueryEntry(private val scope: CoroutineScope, private val now: () -> Long) {
+internal class QueryEntry(
+    private val scope: CoroutineScope,
+    private val now: () -> Long,
+) {
     val state = MutableStateFlow(QueryState<Any?>())
 
     /** Bumped by each invalidation; data is stale when it was fetched under an older count. */
@@ -46,26 +49,42 @@ internal class QueryEntry(private val scope: CoroutineScope, private val now: ()
 
     fun isStale(staleTime: Duration): Boolean {
         val s = state.value
-        return s.status == QueryStatus.Pending || invalidations.value != freshUnder.value ||
+        return s.status == QueryStatus.Pending ||
+            invalidations.value != freshUnder.value ||
             now() - s.dataUpdatedAt >= staleTime.inWholeMilliseconds
     }
 
-    fun setData(data: Any?, updatedAt: Long = now(), epoch: Int = invalidations.value) {
+    fun setData(
+        data: Any?,
+        updatedAt: Long = now(),
+        epoch: Int = invalidations.value,
+    ) {
         freshUnder.value = epoch
         state.update { QueryState(QueryStatus.Success, it.fetchStatus, data, null, updatedAt) }
     }
 
     /** Loads stored data once, then runs [then]. Data from a fetch or `setQueryData` that landed meanwhile wins. */
-    fun restoreThen(p: EntryPersister, then: () -> Unit) {
+    fun restoreThen(
+        p: EntryPersister,
+        then: () -> Unit,
+    ) {
         persister = p
-        val job = restoreJob.value ?: scope.launch {
-            p.restore()?.let { (data, at) -> if (state.value.status == QueryStatus.Pending) setData(data, at) }
-        }.also { restoreJob.value = it }
-        scope.launch { job.join(); then() }
+        val job =
+            restoreJob.value ?: scope
+                .launch {
+                    p.restore()?.let { (data, at) -> if (state.value.status == QueryStatus.Pending) setData(data, at) }
+                }.also { restoreJob.value = it }
+        scope.launch {
+            job.join()
+            then()
+        }
     }
 
     /** Starts a fetch unless one is already running (claimed atomically). An invalidation during the fetch triggers another. */
-    fun fetch(options: QueryOptions, queryFn: suspend () -> Any?) {
+    fun fetch(
+        options: QueryOptions,
+        queryFn: suspend () -> Any?,
+    ) {
         if (state.getAndUpdate { it.copy(fetchStatus = FetchStatus.Fetching) }.isFetching) return
         val epoch = invalidations.value
         val writesAtStart = writes.value
@@ -89,7 +108,10 @@ internal class QueryEntry(private val scope: CoroutineScope, private val now: ()
         }
     }
 
-    private suspend fun withRetry(options: QueryOptions, queryFn: suspend () -> Any?): Any? {
+    private suspend fun withRetry(
+        options: QueryOptions,
+        queryFn: suspend () -> Any?,
+    ): Any? {
         var attempt = 0
         while (true) {
             try {

@@ -15,7 +15,12 @@ import kotlin.time.Duration.Companion.hours
  */
 public interface QueryPersistor {
     public suspend fun getItem(key: String): String?
-    public suspend fun setItem(key: String, value: String)
+
+    public suspend fun setItem(
+        key: String,
+        value: String,
+    )
+
     public suspend fun removeItem(key: String)
 }
 
@@ -38,13 +43,19 @@ public inline fun <reified T> QueryOptions.persist() {
 }
 
 @Serializable
-internal class Stored(val buster: String, val updatedAt: Long, val data: JsonElement)
+internal class Stored(
+    val buster: String,
+    val updatedAt: Long,
+    val data: JsonElement,
+)
 
 /** Same key parts give the same string; a part's type and length are included so `"a:b"` and `"a","b"` differ. */
-internal fun QueryKey.storageKey(): String = "kmpquery:" + parts.joinToString("|") {
-    val text = it.toString()
-    "${it?.let { p -> p::class.simpleName }}:${text.length}:$text"
-}
+internal fun QueryKey.storageKey(): String =
+    "kmpquery:" +
+        parts.joinToString("|") {
+            val text = it.toString()
+            "${it?.let { p -> p::class.simpleName }}:${text.length}:$text"
+        }
 
 /** Reads and writes one entry. Storage problems never fail a query: bad data is dropped, write errors ignored. */
 internal class EntryPersister(
@@ -59,8 +70,9 @@ internal class EntryPersister(
         try {
             val raw = persistence.persistor.getItem(key) ?: return null
             val stored = json.decodeFromString<Stored>(raw)
-            val fresh = stored.buster == persistence.buster &&
-                now() - stored.updatedAt <= persistence.maxAge.inWholeMilliseconds
+            val fresh =
+                stored.buster == persistence.buster &&
+                    now() - stored.updatedAt <= persistence.maxAge.inWholeMilliseconds
             if (!fresh) {
                 persistence.persistor.removeItem(key)
                 return null
@@ -69,16 +81,29 @@ internal class EntryPersister(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            try { persistence.persistor.removeItem(key) } catch (_: Throwable) {}
+            try {
+                persistence.persistor.removeItem(key)
+            } catch (_: Throwable) {
+            }
             return null
         }
     }
 
     suspend fun remove() {
-        try { persistence.persistor.removeItem(key) } catch (e: CancellationException) { throw e } catch (_: Throwable) {}
+        try {
+            persistence.persistor.removeItem(key)
+        } catch (
+            e: CancellationException,
+        ) {
+            throw e
+        } catch (_: Throwable) {
+        }
     }
 
-    suspend fun save(data: Any?, updatedAt: Long) {
+    suspend fun save(
+        data: Any?,
+        updatedAt: Long,
+    ) {
         val json = persistence.json
         try {
             val stored = Stored(persistence.buster, updatedAt, json.encodeToJsonElement(serializer, data))

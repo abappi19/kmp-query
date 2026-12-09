@@ -7,7 +7,9 @@ import kotlin.jvm.JvmInline
  * is the same entry everywhere. Parts should be strings, numbers, booleans or data classes.
  */
 @JvmInline
-public value class QueryKey(public val parts: List<Any?>) {
+public value class QueryKey(
+    public val parts: List<Any?>,
+) {
     /** True when [prefix] is the start of this key; `queryKey("todos")` matches `queryKey("todos", 1)`. */
     public fun startsWith(prefix: QueryKey): Boolean =
         parts.size >= prefix.parts.size && prefix.parts.indices.all { parts[it] == prefix.parts[it] }
