@@ -438,7 +438,7 @@ For iOS, open `sample/iosApp/iosApp.xcodeproj` in Xcode and run.
 ./gradlew :library:updateLegacyAbi :compose:updateLegacyAbi # regenerate the dump after an intended API change
 ```
 
-Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. CI runs the Linux tests and `spotlessCheck` on Ubuntu, and the iOS simulator tests and ABI checks on macOS.
+Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. CI runs `spotlessCheck`, the JVM and Linux tests and the ABI checks on Ubuntu for every pull request. The iOS simulator tests run on macOS after a merge to `main`, since macOS runners can queue for a long time.
 
 Releasing: publish a GitHub release tagged `v2.0.0` (or `2.0.0`). `publish.yml` passes the tag as `-PreleaseVersion`, then uploads, signs and releases `kmp-query` and `kmp-query-compose` to Maven Central. Without the property the version is `2.0.0-SNAPSHOT`.
 

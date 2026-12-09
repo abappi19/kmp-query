@@ -10,15 +10,9 @@ permissions:
   contents: read
 
 jobs:
+  # Everything that doesn't need a Mac. The ABI check infers the Apple klib dumps on Linux.
   test:
-    strategy:
-      matrix:
-        include:
-          - os: ubuntu-latest
-            tasks: spotlessCheck :library:jvmTest :library:linuxX64Test :compose:jvmTest
-          - os: macos-latest
-            tasks: :library:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64 :library:checkLegacyAbi :compose:checkLegacyAbi
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: gradle/actions/wrapper-validation@v4
@@ -31,4 +25,21 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew ${{ matrix.tasks }}
+      - run: ./gradlew spotlessCheck :library:jvmTest :library:linuxX64Test :compose:jvmTest :library:checkLegacyAbi :compose:checkLegacyAbi
+
+  # macOS runners can queue for a long time, so the iOS tests run after a merge, not on pull requests.
+  ios:
+    if: github.event_name == 'push'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: ${{ runner.os }}-konan-${{ hashFiles('gradle/libs.versions.toml') }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :library:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64
