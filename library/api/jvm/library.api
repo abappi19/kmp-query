@@ -1,6 +1,7 @@
 public final class io/github/abappi19/kmpquery/FetchStatus : java/lang/Enum {
 	public static final field Fetching Lio/github/abappi19/kmpquery/FetchStatus;
 	public static final field Idle Lio/github/abappi19/kmpquery/FetchStatus;
+	public static final field Paused Lio/github/abappi19/kmpquery/FetchStatus;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/abappi19/kmpquery/FetchStatus;
 	public static fun values ()[Lio/github/abappi19/kmpquery/FetchStatus;
@@ -17,6 +18,7 @@ public final class io/github/abappi19/kmpquery/Mutation {
 public final class io/github/abappi19/kmpquery/MutationOptions {
 	public fun <init> ()V
 	public final fun getMutationKey-FSZB6j8 ()Ljava/util/List;
+	public final fun getNetworkMode ()Lio/github/abappi19/kmpquery/NetworkMode;
 	public final fun getOnError ()Lkotlin/jvm/functions/Function4;
 	public final fun getOnMutate ()Lkotlin/jvm/functions/Function2;
 	public final fun getOnSettled ()Lkotlin/jvm/functions/Function5;
@@ -25,6 +27,7 @@ public final class io/github/abappi19/kmpquery/MutationOptions {
 	public final fun getRetryDelay ()Lkotlin/jvm/functions/Function1;
 	public final fun getScope ()Ljava/lang/String;
 	public final fun setMutationKey-XNdaXlQ (Ljava/util/List;)V
+	public final fun setNetworkMode (Lio/github/abappi19/kmpquery/NetworkMode;)V
 	public final fun setOnError (Lkotlin/jvm/functions/Function4;)V
 	public final fun setOnMutate (Lkotlin/jvm/functions/Function2;)V
 	public final fun setOnSettled (Lkotlin/jvm/functions/Function5;)V
@@ -65,6 +68,15 @@ public final class io/github/abappi19/kmpquery/MutationStatus : java/lang/Enum {
 	public static fun values ()[Lio/github/abappi19/kmpquery/MutationStatus;
 }
 
+public final class io/github/abappi19/kmpquery/NetworkMode : java/lang/Enum {
+	public static final field Always Lio/github/abappi19/kmpquery/NetworkMode;
+	public static final field OfflineFirst Lio/github/abappi19/kmpquery/NetworkMode;
+	public static final field Online Lio/github/abappi19/kmpquery/NetworkMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/abappi19/kmpquery/NetworkMode;
+	public static fun values ()[Lio/github/abappi19/kmpquery/NetworkMode;
+}
+
 public final class io/github/abappi19/kmpquery/Persistence {
 	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryPersistor;Ljava/lang/String;JLkotlinx/serialization/json/Json;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryPersistor;Ljava/lang/String;JLkotlinx/serialization/json/Json;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -83,8 +95,8 @@ public final class io/github/abappi19/kmpquery/Query {
 
 public final class io/github/abappi19/kmpquery/QueryClient {
 	public fun <init> ()V
-	public fun <init> (Lio/github/abappi19/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Lio/github/abappi19/kmpquery/Persistence;Lkotlin/jvm/functions/Function0;)V
-	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Lio/github/abappi19/kmpquery/Persistence;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/abappi19/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Lio/github/abappi19/kmpquery/Persistence;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Lio/github/abappi19/kmpquery/Persistence;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun cancelQueries-XNdaXlQ (Ljava/util/List;)V
 	public static synthetic fun cancelQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun close ()V
@@ -138,24 +150,26 @@ public final class io/github/abappi19/kmpquery/QueryKeyKt {
 }
 
 public final class io/github/abappi19/kmpquery/QueryOptions {
-	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZLio/github/abappi19/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZLio/github/abappi19/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-UwyO8pc ()J
-	public final fun component10 ()Lkotlinx/serialization/KSerializer;
+	public final fun component10 ()Lkotlin/jvm/functions/Function0;
+	public final fun component11 ()Lkotlinx/serialization/KSerializer;
 	public final fun component2 ()I
 	public final fun component3 ()Lkotlin/jvm/functions/Function2;
 	public final fun component4 ()Lkotlin/jvm/functions/Function1;
 	public final fun component5-FghU774 ()Lkotlin/time/Duration;
 	public final fun component6-UwyO8pc ()J
 	public final fun component7 ()Z
-	public final fun component8 ()Z
-	public final fun component9 ()Lkotlin/jvm/functions/Function0;
-	public final fun copy-jf3TdEs (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;)Lio/github/abappi19/kmpquery/QueryOptions;
-	public static synthetic fun copy-jf3TdEs$default (Lio/github/abappi19/kmpquery/QueryOptions;JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/QueryOptions;
+	public final fun component8 ()Lio/github/abappi19/kmpquery/NetworkMode;
+	public final fun component9 ()Z
+	public final fun copy-WoJNeKQ (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZLio/github/abappi19/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;)Lio/github/abappi19/kmpquery/QueryOptions;
+	public static synthetic fun copy-WoJNeKQ$default (Lio/github/abappi19/kmpquery/QueryOptions;JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZLio/github/abappi19/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlinx/serialization/KSerializer;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/QueryOptions;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEnabled ()Z
 	public final fun getGcTime-UwyO8pc ()J
 	public final fun getInitialData ()Lkotlin/jvm/functions/Function0;
+	public final fun getNetworkMode ()Lio/github/abappi19/kmpquery/NetworkMode;
 	public final fun getRefetchInterval-FghU774 ()Lkotlin/time/Duration;
 	public final fun getRefetchOnMount ()Z
 	public final fun getRetry ()I
@@ -167,6 +181,7 @@ public final class io/github/abappi19/kmpquery/QueryOptions {
 	public final fun setEnabled (Z)V
 	public final fun setGcTime-LRDsOJo (J)V
 	public final fun setInitialData (Lkotlin/jvm/functions/Function0;)V
+	public final fun setNetworkMode (Lio/github/abappi19/kmpquery/NetworkMode;)V
 	public final fun setRefetchInterval-BwNAW2A (Lkotlin/time/Duration;)V
 	public final fun setRefetchOnMount (Z)V
 	public final fun setRetry (I)V
@@ -185,15 +200,16 @@ public abstract interface class io/github/abappi19/kmpquery/QueryPersistor {
 
 public final class io/github/abappi19/kmpquery/QueryState {
 	public fun <init> ()V
-	public fun <init> (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;J)V
-	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZ)V
+	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/abappi19/kmpquery/QueryStatus;
 	public final fun component2 ()Lio/github/abappi19/kmpquery/FetchStatus;
 	public final fun component3 ()Ljava/lang/Object;
 	public final fun component4 ()Ljava/lang/Throwable;
 	public final fun component5 ()J
-	public final fun copy (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;J)Lio/github/abappi19/kmpquery/QueryState;
-	public static synthetic fun copy$default (Lio/github/abappi19/kmpquery/QueryState;Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JILjava/lang/Object;)Lio/github/abappi19/kmpquery/QueryState;
+	public final fun component6 ()Z
+	public final fun copy (Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZ)Lio/github/abappi19/kmpquery/QueryState;
+	public static synthetic fun copy$default (Lio/github/abappi19/kmpquery/QueryState;Lio/github/abappi19/kmpquery/QueryStatus;Lio/github/abappi19/kmpquery/FetchStatus;Ljava/lang/Object;Ljava/lang/Throwable;JZILjava/lang/Object;)Lio/github/abappi19/kmpquery/QueryState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getData ()Ljava/lang/Object;
 	public final fun getDataUpdatedAt ()J
@@ -204,8 +220,10 @@ public final class io/github/abappi19/kmpquery/QueryState {
 	public final fun isError ()Z
 	public final fun isFetching ()Z
 	public final fun isLoading ()Z
+	public final fun isPaused ()Z
 	public final fun isPending ()Z
 	public final fun isRefetching ()Z
+	public final fun isRestoring ()Z
 	public final fun isSuccess ()Z
 	public fun toString ()Ljava/lang/String;
 }

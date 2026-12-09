@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -22,6 +23,7 @@ import kotlin.time.ExperimentalTime
  *
  * @param scope Runs fetches. Tests pass `backgroundScope`; [close] cancels it.
  * @param persistence Where queries that call `persist()` are saved and restored from. None by default.
+ * @param online Whether the device is online, from the app's network monitor. Queries and mutations in `NetworkMode.Online` wait while it is false.
  * @param now Epoch milliseconds, for `dataUpdatedAt` and staleness. Tests pass virtual time.
  */
 public class QueryClient
@@ -30,6 +32,7 @@ public class QueryClient
         private val defaultOptions: QueryOptions = QueryOptions(),
         private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         private val persistence: Persistence? = null,
+        private val online: StateFlow<Boolean> = MutableStateFlow(true),
         private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     ) {
         // Copy-on-write map: thread-safe without a lock. ponytail: no gcTime yet, entries live until close().
@@ -37,7 +40,7 @@ public class QueryClient
 
         private fun entry(key: QueryKey): QueryEntry {
             entries.value[key]?.let { return it }
-            val created = QueryEntry(scope, now)
+            val created = QueryEntry(scope, now, online)
             var winner = created
             entries.update { m ->
                 winner = m[key] ?: created
@@ -166,7 +169,7 @@ public class QueryClient
             entry.persister?.let { p -> scope.launch { p.save(data, now()) } }
         }
 
-        private val mutationTracker = MutationTracker()
+        private val mutationTracker = MutationTracker(online)
         private val queryDefaults = MutableStateFlow<List<Pair<QueryKey, QueryOptions.() -> Unit>>>(emptyList())
         private val mutationDefaults =
             MutableStateFlow<List<Pair<QueryKey, MutationOptions<Any?, Any?>.() -> Unit>>>(emptyList())

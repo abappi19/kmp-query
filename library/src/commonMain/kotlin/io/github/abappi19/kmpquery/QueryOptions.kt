@@ -21,6 +21,7 @@ public data class QueryOptions(
     var gcTime: Duration = 5.minutes,
     /** Fetch when the query is created and its data is missing or stale. Compose turns this off and fetches from an effect. */
     var refetchOnMount: Boolean = true,
+    var networkMode: NetworkMode = NetworkMode.Online,
     /** When false the query never fetches by itself; `refetch()` still works. */
     var enabled: Boolean = true,
     /** Data to start with when the key has none, treated as just fetched (so `staleTime` applies). */

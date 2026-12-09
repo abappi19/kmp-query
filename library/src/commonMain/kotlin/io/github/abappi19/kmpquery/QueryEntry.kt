@@ -5,7 +5,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -18,6 +19,7 @@ import kotlin.time.Duration.Companion.minutes
 internal class QueryEntry(
     private val scope: CoroutineScope,
     private val now: () -> Long,
+    private val online: StateFlow<Boolean>,
 ) {
     val state = MutableStateFlow(QueryState<Any?>())
 
@@ -84,10 +86,12 @@ internal class QueryEntry(
         then: () -> Unit,
     ) {
         persister = p
+        state.update { it.copy(isRestoring = true) }
         val job =
             restoreJob.value ?: scope
                 .launch {
                     p.restore()?.let { (data, at) -> if (state.value.status == QueryStatus.Pending) setData(data, at) }
+                    state.update { it.copy(isRestoring = false) }
                 }.also { restoreJob.value = it }
         scope.launch {
             job.join()
@@ -100,7 +104,11 @@ internal class QueryEntry(
         options: QueryOptions,
         queryFn: suspend () -> Any?,
     ) {
-        if (state.getAndUpdate { it.copy(fetchStatus = FetchStatus.Fetching) }.isFetching) return
+        while (true) {
+            val prev = state.value
+            if (prev.fetchStatus != FetchStatus.Idle) return
+            if (state.compareAndSet(prev, prev.copy(fetchStatus = FetchStatus.Fetching))) break
+        }
         val epoch = invalidations.value
         val writesAtStart = writes.value
         scope.launch {
@@ -128,6 +136,14 @@ internal class QueryEntry(
         }
     }
 
+    /** Shows `Paused` until the client is online again. */
+    private suspend fun awaitOnline() {
+        if (online.value) return
+        state.update { it.copy(fetchStatus = FetchStatus.Paused) }
+        online.first { it }
+        state.update { it.copy(fetchStatus = FetchStatus.Fetching) }
+    }
+
     private suspend fun withRetry(
         options: QueryOptions,
         queryFn: suspend () -> Any?,
@@ -135,6 +151,11 @@ internal class QueryEntry(
         var attempt = 0
         while (true) {
             try {
+                if (options.networkMode == NetworkMode.Online ||
+                    (options.networkMode == NetworkMode.OfflineFirst && attempt > 0)
+                ) {
+                    awaitOnline()
+                }
                 return queryFn()
             } catch (e: CancellationException) {
                 throw e

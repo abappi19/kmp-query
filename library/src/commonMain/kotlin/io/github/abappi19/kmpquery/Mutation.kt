@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -34,6 +35,9 @@ public class MutationOptions<V, R> {
     /** Mutations with the same scope id run one after another, in the order they started. */
     public var scope: String? = null
 
+    /** In `Online` mode a mutation started offline waits (its state stays pending) until the client is online. */
+    public var networkMode: NetworkMode = NetworkMode.Online
+
     /** Runs first. What it returns is passed to the other callbacks as `context`, for example a snapshot to roll back to. */
     public var onMutate: suspend (variables: V) -> Any? = { null }
     public var onSuccess: suspend (data: R, variables: V, context: Any?) -> Unit = { _, _, _ -> }
@@ -42,7 +46,9 @@ public class MutationOptions<V, R> {
 }
 
 /** What a client knows about its mutations: which are pending (for `isMutating`) and the lock per scope id. */
-internal class MutationTracker {
+internal class MutationTracker(
+    val online: StateFlow<Boolean>,
+) {
     val pending = MutableStateFlow<List<QueryKey?>>(emptyList())
     private val locks = MutableStateFlow<Map<String, Mutex>>(emptyMap())
 
@@ -102,6 +108,7 @@ public class Mutation<V, R> internal constructor(
         var context: Any? = null
         try {
             context = options.onMutate(variables)
+            if (options.networkMode == NetworkMode.Online) tracker.online.first { it }
             val data = withRetry { mutationFn(variables) }
             _state.value = MutationState(MutationStatus.Success, data)
             options.onSuccess(data, variables, context)
