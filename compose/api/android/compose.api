@@ -1,0 +1,21 @@
+public final class io/github/abappi19/kmpquery/compose/LocalQueryClientKt {
+	public static final fun getLocalQueryClient ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class io/github/abappi19/kmpquery/compose/QueryResult {
+	public static final field $stable I
+	public fun <init> (Lio/github/abappi19/kmpquery/QueryState;Lkotlin/jvm/functions/Function0;)V
+	public final fun getRefetch ()Lkotlin/jvm/functions/Function0;
+	public final fun getState ()Lio/github/abappi19/kmpquery/QueryState;
+}
+
+public final class io/github/abappi19/kmpquery/compose/RememberMutationKt {
+	public static final fun rememberMutation (Lio/github/abappi19/kmpquery/QueryClient;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Lio/github/abappi19/kmpquery/Mutation;
+	public static final fun rememberMutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Lio/github/abappi19/kmpquery/Mutation;
+}
+
+public final class io/github/abappi19/kmpquery/compose/RememberQueryKt {
+	public static final fun rememberQuery-1gbhbng (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/abappi19/kmpquery/compose/QueryResult;
+	public static final fun rememberQuery-WaG4JcA (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lio/github/abappi19/kmpquery/compose/QueryResult;
+}
+

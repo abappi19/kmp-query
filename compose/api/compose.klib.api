@@ -1,0 +1,26 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.abappi19:compose>
+final class <#A: kotlin/Any?> io.github.abappi19.kmpquery.compose/QueryResult { // io.github.abappi19.kmpquery.compose/QueryResult|null[0]
+    constructor <init>(io.github.abappi19.kmpquery/QueryState<#A>, kotlin/Function0<kotlin/Unit>) // io.github.abappi19.kmpquery.compose/QueryResult.<init>|<init>(io.github.abappi19.kmpquery.QueryState<1:0>;kotlin.Function0<kotlin.Unit>){}[0]
+
+    final val refetch // io.github.abappi19.kmpquery.compose/QueryResult.refetch|{}refetch[0]
+        final fun <get-refetch>(): kotlin/Function0<kotlin/Unit> // io.github.abappi19.kmpquery.compose/QueryResult.refetch.<get-refetch>|<get-refetch>(){}[0]
+    final val state // io.github.abappi19.kmpquery.compose/QueryResult.state|{}state[0]
+        final fun <get-state>(): io.github.abappi19.kmpquery/QueryState<#A> // io.github.abappi19.kmpquery.compose/QueryResult.state.<get-state>|<get-state>(){}[0]
+}
+
+final val io.github.abappi19.kmpquery.compose/LocalQueryClient // io.github.abappi19.kmpquery.compose/LocalQueryClient|{}LocalQueryClient[0]
+    final fun <get-LocalQueryClient>(): androidx.compose.runtime/ProvidableCompositionLocal<io.github.abappi19.kmpquery/QueryClient> // io.github.abappi19.kmpquery.compose/LocalQueryClient.<get-LocalQueryClient>|<get-LocalQueryClient>(){}[0]
+final val io.github.abappi19.kmpquery.compose/io_github_abappi19_kmpquery_compose_QueryResult$stableprop // io.github.abappi19.kmpquery.compose/io_github_abappi19_kmpquery_compose_QueryResult$stableprop|#static{}io_github_abappi19_kmpquery_compose_QueryResult$stableprop[0]
+
+final fun <#A: kotlin/Any?, #B: kotlin/Any?> (io.github.abappi19.kmpquery/QueryClient).io.github.abappi19.kmpquery.compose/rememberMutation(kotlin/Function1<io.github.abappi19.kmpquery/MutationOptions<#A, #B>, kotlin/Unit>?, kotlin.coroutines/SuspendFunction1<#A, #B>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.abappi19.kmpquery/Mutation<#A, #B> // io.github.abappi19.kmpquery.compose/rememberMutation|rememberMutation@io.github.abappi19.kmpquery.QueryClient(kotlin.Function1<io.github.abappi19.kmpquery.MutationOptions<0:0,0:1>,kotlin.Unit>?;kotlin.coroutines.SuspendFunction1<0:0,0:1>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?, #B: kotlin/Any?> io.github.abappi19.kmpquery.compose/rememberMutation(kotlin/Function1<io.github.abappi19.kmpquery/MutationOptions<#A, #B>, kotlin/Unit>?, kotlin.coroutines/SuspendFunction1<#A, #B>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.abappi19.kmpquery/Mutation<#A, #B> // io.github.abappi19.kmpquery.compose/rememberMutation|rememberMutation(kotlin.Function1<io.github.abappi19.kmpquery.MutationOptions<0:0,0:1>,kotlin.Unit>?;kotlin.coroutines.SuspendFunction1<0:0,0:1>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (io.github.abappi19.kmpquery/QueryClient).io.github.abappi19.kmpquery.compose/rememberQuery(io.github.abappi19.kmpquery/QueryKey, kotlin/Function1<io.github.abappi19.kmpquery/QueryOptions, kotlin/Unit>?, kotlin.coroutines/SuspendFunction0<#A>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.abappi19.kmpquery.compose/QueryResult<#A> // io.github.abappi19.kmpquery.compose/rememberQuery|rememberQuery@io.github.abappi19.kmpquery.QueryClient(io.github.abappi19.kmpquery.QueryKey;kotlin.Function1<io.github.abappi19.kmpquery.QueryOptions,kotlin.Unit>?;kotlin.coroutines.SuspendFunction0<0:0>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> io.github.abappi19.kmpquery.compose/rememberQuery(io.github.abappi19.kmpquery/QueryKey, kotlin/Function1<io.github.abappi19.kmpquery/QueryOptions, kotlin/Unit>?, kotlin.coroutines/SuspendFunction0<#A>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): io.github.abappi19.kmpquery.compose/QueryResult<#A> // io.github.abappi19.kmpquery.compose/rememberQuery|rememberQuery(io.github.abappi19.kmpquery.QueryKey;kotlin.Function1<io.github.abappi19.kmpquery.QueryOptions,kotlin.Unit>?;kotlin.coroutines.SuspendFunction0<0:0>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
+final fun io.github.abappi19.kmpquery.compose/io_github_abappi19_kmpquery_compose_QueryResult$stableprop_getter(): kotlin/Int // io.github.abappi19.kmpquery.compose/io_github_abappi19_kmpquery_compose_QueryResult$stableprop_getter|io_github_abappi19_kmpquery_compose_QueryResult$stableprop_getter(){}[0]

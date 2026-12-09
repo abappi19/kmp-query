@@ -24,7 +24,7 @@ jobs:
         include:
           - target: ":library:jvmTest :library:linuxX64Test :compose:jvmMainClasses"
             os: ubuntu-latest
-          - target: ":library:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64"
+          - target: ":library:iosSimulatorArm64Test :compose:compileKotlinIosSimulatorArm64 :library:checkLegacyAbi :compose:checkLegacyAbi"
             os: macos-latest
     runs-on: ${{ matrix.os }}
 
