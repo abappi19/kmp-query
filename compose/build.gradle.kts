@@ -1,15 +1,9 @@
-@file:OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
-
-import com.vanniktech.maven.publish.SonatypeHost
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
+    alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
-    alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.vanniktech.mavenPublish)
+    alias(libs.plugins.mavenPublish)
 }
 
 group = "io.github.abappi19"
@@ -18,48 +12,39 @@ version = "2.0.0-SNAPSHOT"
 kotlin {
     explicitApi()
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation { enabled.set(true) }
+    abiValidation {}
+
     jvm()
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs { browser() }
-    androidTarget {
-        publishLibraryVariants("release")
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
-        compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
+    android {
+        namespace = "io.github.abappi19.kmpquery.compose"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
     }
-    iosX64()
     iosArm64()
     iosSimulatorArm64()
 
     sourceSets {
         commonMain.dependencies {
             api(project(":library"))
-            implementation(compose.runtime)
+            implementation(libs.compose.runtime)
             implementation(libs.androidx.lifecycle.runtime.compose)
         }
         // Compose UI tests run on the desktop JVM, where they need no emulator.
         jvmTest.dependencies {
-            implementation(kotlin("test"))
-            implementation(compose.uiTest)
-            implementation(compose.foundation)
+            implementation(libs.kotlin.test)
+            implementation(libs.compose.uiTest)
+            implementation(libs.compose.foundation)
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing) // Dispatchers.Main on desktop
         }
     }
 }
 
-android {
-    namespace = "io.github.abappi19.kmpquery.compose"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-    defaultConfig { minSdk = libs.versions.android.minSdk.get().toInt() }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-}
-
 mavenPublishing {
-    publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)
+    publishToMavenCentral()
 
     signAllPublications()
 
@@ -67,7 +52,8 @@ mavenPublishing {
 
     pom {
         name = "KMP Query Compose"
-        description = "Jetpack Compose and Compose Multiplatform bindings for KMP Query: rememberQuery and rememberMutation."
+        description = "Compose bindings for KMP Query: rememberQuery, rememberMutation and QueryClientProvider."
+        //The missing query & caching solution for Kotlin Multiplatform. Fetch, cache, and persist data seamlessly across platforms.
         inceptionYear = "2025"
         url = "https://github.com/abappi19/kmp-query/"
         licenses {

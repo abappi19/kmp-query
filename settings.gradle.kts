@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "kmp_query"
-include(":library", ":compose", ":sample")
+include(":library", ":compose")
