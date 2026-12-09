@@ -5,50 +5,68 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
-/** The cache slot for one key: shared state plus at most one fetch in flight. Typed loosely, [Query] casts back. */
+/**
+ * The cache slot for one key: shared state plus at most one fetch in flight. Typed loosely, [Query] casts back.
+ * Shared fields are flows or claimed with compare-and-set, so any thread can call in.
+ */
 internal class QueryEntry(private val scope: CoroutineScope, private val now: () -> Long) {
     val state = MutableStateFlow(QueryState<Any?>())
-    var invalidated = false
-    /** Latest `queryFn` and options registered for this key, used to refetch on invalidation. */
+
+    /** Bumped by each invalidation; data is stale when it was fetched under an older count. */
+    private val invalidations = MutableStateFlow(0)
+    private val freshUnder = MutableStateFlow(0)
+
+    var gcTime: Duration = 5.minutes
+
+    /** Latest `queryFn` and options registered for this key, used to refetch. */
     var fetcher: (() -> Unit)? = null
-    private var job: Job? = null
-
-    fun isStale(staleTime: kotlin.time.Duration): Boolean {
-        val s = state.value
-        return invalidated || s.status == QueryStatus.Pending || now() - s.dataUpdatedAt >= staleTime.inWholeMilliseconds
-    }
-
-    fun setData(data: Any?, updatedAt: Long = now()) {
-        invalidated = false
-        state.update { QueryState(QueryStatus.Success, it.fetchStatus, data, null, updatedAt) }
-    }
 
     /** Set when the query opted in to persistence. */
     var persister: EntryPersister? = null
-    private var restoreJob: Job? = null
+    private val restoreJob = MutableStateFlow<Job?>(null)
+
+    /** Active means something collects [state], like TanStack's mounted observers. */
+    val isActive: Boolean get() = state.subscriptionCount.value > 0
+
+    fun invalidate() = invalidations.update { it + 1 }
+
+    fun isStale(staleTime: Duration): Boolean {
+        val s = state.value
+        return s.status == QueryStatus.Pending || invalidations.value != freshUnder.value ||
+            now() - s.dataUpdatedAt >= staleTime.inWholeMilliseconds
+    }
+
+    fun setData(data: Any?, updatedAt: Long = now(), epoch: Int = invalidations.value) {
+        freshUnder.value = epoch
+        state.update { QueryState(QueryStatus.Success, it.fetchStatus, data, null, updatedAt) }
+    }
 
     /** Loads stored data once, then runs [then]. Data from a fetch or `setQueryData` that landed meanwhile wins. */
     fun restoreThen(p: EntryPersister, then: () -> Unit) {
         persister = p
-        val job = restoreJob ?: scope.launch {
+        val job = restoreJob.value ?: scope.launch {
             p.restore()?.let { (data, at) -> if (state.value.status == QueryStatus.Pending) setData(data, at) }
-        }.also { restoreJob = it }
+        }.also { restoreJob.value = it }
         scope.launch { job.join(); then() }
     }
 
-    /** Starts a fetch unless one is already running. */
+    /** Starts a fetch unless one is already running (claimed atomically). An invalidation during the fetch triggers another. */
     fun fetch(options: QueryOptions, queryFn: suspend () -> Any?) {
-        if (job?.isActive == true) return
-        state.update { it.copy(fetchStatus = FetchStatus.Fetching) }
-        job = scope.launch {
+        if (state.getAndUpdate { it.copy(fetchStatus = FetchStatus.Fetching) }.isFetching) return
+        val epoch = invalidations.value
+        scope.launch {
             try {
                 val data = withRetry(options, queryFn)
-                setData(data)
+                setData(data, epoch = epoch)
                 state.update { it.copy(fetchStatus = FetchStatus.Idle) }
                 persister?.save(data, state.value.dataUpdatedAt)
+                if (invalidations.value != epoch) fetcher?.invoke()
             } catch (e: CancellationException) {
                 state.update { it.copy(fetchStatus = FetchStatus.Idle) }
                 throw e

@@ -43,7 +43,7 @@ todos.state.collect { s ->
 | `data`, `error` | Last good data, last error |
 | `dataUpdatedAt` | Epoch milliseconds of the last success |
 
-Calling `client.query` with a key that already has data shows that data at once and refetches it if it's stale. Queries with the same key share data and a single request.
+Calling `client.query` with a key that already has data shows that data at once and refetches it if it's stale. Queries with the same key share data and a single request. A query counts as active while something collects `state`; inactive entries are dropped after `gcTime`, and invalidation refetches only active ones.
 
 ### Options
 
@@ -58,6 +58,8 @@ client.query(queryKey("todos", userId), { staleTime = 30.seconds; retry = 1 }) {
 | `staleTime` | 0 | How long data counts as fresh. Fresh data isn't refetched. |
 | `retry` | 3 | Retries after the first failure |
 | `retryDelay` | 1 s, doubling, max 30 s | Wait before each retry |
+| `gcTime` | 5 minutes | How long an entry nobody collects stays cached |
+| `refetchOnMount` | true | Fetch when the query is created and its data is missing or stale |
 | `enabled` | true | When false, only `refetch()` fetches |
 
 ### Keys, invalidation, manual data
@@ -65,6 +67,8 @@ client.query(queryKey("todos", userId), { staleTime = 30.seconds; retry = 1 }) {
 ```kotlin
 client.invalidateQueries(queryKey("todos"))        // every key starting with "todos", refetches them
 client.invalidateQueries()                         // everything
+client.refetchQueries()                            // active queries; call it on reconnect or foreground
+client.removeQueries(queryKey("todos"))            // drop from memory and storage, e.g. on logout
 client.setQueryData(queryKey("todos", 1), todo)    // write as if fetched
 client.getQueryData<Todo>(queryKey("todos", 1))
 todos.refetch()
@@ -127,7 +131,7 @@ On start the stored copy is shown at once with its original age, then refetched 
 
 ## Not included yet
 
-Cache garbage collection (`gcTime`), refetch on reconnect or focus, `placeholderData`/`initialData`/`select`, infinite queries. Invalidation refetches every query created so far, where TanStack refetches only mounted ones.
+Automatic refetch on reconnect or focus (call `refetchQueries()` yourself), `onMutate`, `placeholderData`/`initialData`/`select`, infinite queries.
 
 ## Migrating from 1.x
 

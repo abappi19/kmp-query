@@ -17,7 +17,8 @@ public class Query<T> internal constructor(
     /** Fetches now, even when the data is fresh. Does nothing extra if a fetch is already running. */
     public fun refetch(): Unit = entry.fetch(options, queryFn)
 
-    internal fun fetchIfNeeded() {
+    /** Fetches when enabled and the data is missing or stale. Called on creation unless `refetchOnMount` is off. */
+    public fun fetchIfNeeded() {
         if (options.enabled && isStale) refetch()
     }
 }

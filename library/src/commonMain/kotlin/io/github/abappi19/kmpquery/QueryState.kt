@@ -21,4 +21,8 @@ public data class QueryState<out T>(
     val isSuccess: Boolean get() = status == QueryStatus.Success
     val isError: Boolean get() = status == QueryStatus.Error
     val isFetching: Boolean get() = fetchStatus == FetchStatus.Fetching
+    /** Fetching with no data yet. */
+    val isLoading: Boolean get() = isPending && isFetching
+    /** Fetching again while showing data. */
+    val isRefetching: Boolean get() = isFetching && !isPending
 }

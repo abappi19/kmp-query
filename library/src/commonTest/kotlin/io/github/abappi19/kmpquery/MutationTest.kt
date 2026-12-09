@@ -34,7 +34,7 @@ class MutationTest {
     fun `mutate invalidates queries from onSuccess`() = runTest {
         val client = testClient()
         var calls = 0
-        client.query(queryKey("todos")) { ++calls }
+        watch(client.query(queryKey("todos")) { ++calls })
         runCurrent()
         client.mutation<Unit, Unit>({ onSuccess = { _, _ -> client.invalidateQueries(queryKey("todos")) } }) { }
             .mutate(Unit)

@@ -74,6 +74,10 @@ internal class EntryPersister(
         }
     }
 
+    suspend fun remove() {
+        try { persistence.persistor.removeItem(key) } catch (e: CancellationException) { throw e } catch (_: Throwable) {}
+    }
+
     suspend fun save(data: Any?, updatedAt: Long) {
         val json = persistence.json
         try {

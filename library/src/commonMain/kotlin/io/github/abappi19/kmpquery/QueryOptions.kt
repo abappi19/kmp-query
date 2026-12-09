@@ -3,6 +3,7 @@ package io.github.abappi19.kmpquery
 import kotlinx.serialization.KSerializer
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 /** Same names and defaults as TanStack Query. Set client-wide defaults on [QueryClient], override per query. */
 public data class QueryOptions(
@@ -12,6 +13,10 @@ public data class QueryOptions(
     var retry: Int = 3,
     /** Wait before retry number `attempt` (0-based). Default doubles from 1 s up to 30 s. */
     var retryDelay: (attempt: Int) -> Duration = { minOf(1000L shl minOf(it, 5), 30_000L).milliseconds },
+    /** How long an entry nobody collects stays in the cache before it is dropped. */
+    var gcTime: Duration = 5.minutes,
+    /** Fetch when the query is created and its data is missing or stale. Compose turns this off and fetches from an effect. */
+    var refetchOnMount: Boolean = true,
     /** When false the query never fetches by itself; `refetch()` still works. */
     var enabled: Boolean = true,
     /** Set (usually with `persist<T>()`) to store this query's data in the client's [Persistence]. */
