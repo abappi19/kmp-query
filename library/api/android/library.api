@@ -8,21 +8,30 @@ public final class io/github/abappi19/kmpquery/FetchStatus : java/lang/Enum {
 
 public final class io/github/abappi19/kmpquery/Mutation {
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
-	public final fun mutate (Ljava/lang/Object;)V
+	public final fun mutate (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun mutate$default (Lio/github/abappi19/kmpquery/Mutation;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 	public final fun mutateAsync (Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun reset ()V
 }
 
 public final class io/github/abappi19/kmpquery/MutationOptions {
 	public fun <init> ()V
+	public final fun getMutationKey-FSZB6j8 ()Ljava/util/List;
 	public final fun getOnError ()Lkotlin/jvm/functions/Function4;
 	public final fun getOnMutate ()Lkotlin/jvm/functions/Function2;
 	public final fun getOnSettled ()Lkotlin/jvm/functions/Function5;
 	public final fun getOnSuccess ()Lkotlin/jvm/functions/Function4;
+	public final fun getRetry ()I
+	public final fun getRetryDelay ()Lkotlin/jvm/functions/Function1;
+	public final fun getScope ()Ljava/lang/String;
+	public final fun setMutationKey-XNdaXlQ (Ljava/util/List;)V
 	public final fun setOnError (Lkotlin/jvm/functions/Function4;)V
 	public final fun setOnMutate (Lkotlin/jvm/functions/Function2;)V
 	public final fun setOnSettled (Lkotlin/jvm/functions/Function5;)V
 	public final fun setOnSuccess (Lkotlin/jvm/functions/Function4;)V
+	public final fun setRetry (I)V
+	public final fun setRetryDelay (Lkotlin/jvm/functions/Function1;)V
+	public final fun setScope (Ljava/lang/String;)V
 }
 
 public final class io/github/abappi19/kmpquery/MutationState {
@@ -85,6 +94,8 @@ public final class io/github/abappi19/kmpquery/QueryClient {
 	public final fun getQueryState-ykCWnbM (Ljava/util/List;)Lio/github/abappi19/kmpquery/QueryState;
 	public final fun invalidateQueries-XNdaXlQ (Ljava/util/List;)V
 	public static synthetic fun invalidateQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun isMutating-XNdaXlQ (Ljava/util/List;)I
+	public static synthetic fun isMutating-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)I
 	public final fun mutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lio/github/abappi19/kmpquery/Mutation;
 	public static synthetic fun mutation$default (Lio/github/abappi19/kmpquery/QueryClient;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lio/github/abappi19/kmpquery/Mutation;
 	public final fun prefetchQuery-eXkSMVs (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

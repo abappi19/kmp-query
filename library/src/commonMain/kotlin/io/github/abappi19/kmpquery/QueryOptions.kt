@@ -14,7 +14,7 @@ public data class QueryOptions(
     /** Decides per failure whether to retry (`failureCount` starts at 0), like TanStack's function form of `retry`. Overrides [retry]. */
     var shouldRetry: ((failureCount: Int, error: Throwable) -> Boolean)? = null,
     /** Wait before retry number `attempt` (0-based). Default doubles from 1 s up to 30 s. */
-    var retryDelay: (attempt: Int) -> Duration = { minOf(1000L shl minOf(it, 5), 30_000L).milliseconds },
+    var retryDelay: (attempt: Int) -> Duration = ::defaultRetryDelay,
     /** Refetch this often while something collects the query. Set by the first query() for a key. */
     var refetchInterval: Duration? = null,
     /** How long an entry nobody collects stays in the cache before it is dropped. */
@@ -28,3 +28,5 @@ public data class QueryOptions(
     /** Set (usually with `persist<T>()`) to store this query's data in the client's [Persistence]. */
     var serializer: KSerializer<*>? = null,
 )
+
+internal fun defaultRetryDelay(attempt: Int): Duration = minOf(1000L shl minOf(attempt, 5), 30_000L).milliseconds

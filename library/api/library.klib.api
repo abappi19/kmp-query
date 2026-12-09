@@ -52,7 +52,7 @@ final class <#A: kotlin/Any?, #B: kotlin/Any?> io.github.abappi19.kmpquery/Mutat
     final val state // io.github.abappi19.kmpquery/Mutation.state|{}state[0]
         final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<io.github.abappi19.kmpquery/MutationState<#B>> // io.github.abappi19.kmpquery/Mutation.state.<get-state>|<get-state>(){}[0]
 
-    final fun mutate(#A) // io.github.abappi19.kmpquery/Mutation.mutate|mutate(1:0){}[0]
+    final fun mutate(#A, kotlin/Function1<#B, kotlin/Unit>? = ..., kotlin/Function1<kotlin/Throwable, kotlin/Unit>? = ..., kotlin/Function2<#B?, kotlin/Throwable?, kotlin/Unit>? = ...) // io.github.abappi19.kmpquery/Mutation.mutate|mutate(1:0;kotlin.Function1<1:1,kotlin.Unit>?;kotlin.Function1<kotlin.Throwable,kotlin.Unit>?;kotlin.Function2<1:1?,kotlin.Throwable?,kotlin.Unit>?){}[0]
     final fun reset() // io.github.abappi19.kmpquery/Mutation.reset|reset(){}[0]
     final suspend fun mutateAsync(#A): #B // io.github.abappi19.kmpquery/Mutation.mutateAsync|mutateAsync(1:0){}[0]
 }
@@ -60,6 +60,9 @@ final class <#A: kotlin/Any?, #B: kotlin/Any?> io.github.abappi19.kmpquery/Mutat
 final class <#A: kotlin/Any?, #B: kotlin/Any?> io.github.abappi19.kmpquery/MutationOptions { // io.github.abappi19.kmpquery/MutationOptions|null[0]
     constructor <init>() // io.github.abappi19.kmpquery/MutationOptions.<init>|<init>(){}[0]
 
+    final var mutationKey // io.github.abappi19.kmpquery/MutationOptions.mutationKey|{}mutationKey[0]
+        final fun <get-mutationKey>(): io.github.abappi19.kmpquery/QueryKey? // io.github.abappi19.kmpquery/MutationOptions.mutationKey.<get-mutationKey>|<get-mutationKey>(){}[0]
+        final fun <set-mutationKey>(io.github.abappi19.kmpquery/QueryKey?) // io.github.abappi19.kmpquery/MutationOptions.mutationKey.<set-mutationKey>|<set-mutationKey>(io.github.abappi19.kmpquery.QueryKey?){}[0]
     final var onError // io.github.abappi19.kmpquery/MutationOptions.onError|{}onError[0]
         final fun <get-onError>(): kotlin.coroutines/SuspendFunction3<kotlin/Throwable, #A, kotlin/Any?, kotlin/Unit> // io.github.abappi19.kmpquery/MutationOptions.onError.<get-onError>|<get-onError>(){}[0]
         final fun <set-onError>(kotlin.coroutines/SuspendFunction3<kotlin/Throwable, #A, kotlin/Any?, kotlin/Unit>) // io.github.abappi19.kmpquery/MutationOptions.onError.<set-onError>|<set-onError>(kotlin.coroutines.SuspendFunction3<kotlin.Throwable,1:0,kotlin.Any?,kotlin.Unit>){}[0]
@@ -72,6 +75,15 @@ final class <#A: kotlin/Any?, #B: kotlin/Any?> io.github.abappi19.kmpquery/Mutat
     final var onSuccess // io.github.abappi19.kmpquery/MutationOptions.onSuccess|{}onSuccess[0]
         final fun <get-onSuccess>(): kotlin.coroutines/SuspendFunction3<#B, #A, kotlin/Any?, kotlin/Unit> // io.github.abappi19.kmpquery/MutationOptions.onSuccess.<get-onSuccess>|<get-onSuccess>(){}[0]
         final fun <set-onSuccess>(kotlin.coroutines/SuspendFunction3<#B, #A, kotlin/Any?, kotlin/Unit>) // io.github.abappi19.kmpquery/MutationOptions.onSuccess.<set-onSuccess>|<set-onSuccess>(kotlin.coroutines.SuspendFunction3<1:1,1:0,kotlin.Any?,kotlin.Unit>){}[0]
+    final var retry // io.github.abappi19.kmpquery/MutationOptions.retry|{}retry[0]
+        final fun <get-retry>(): kotlin/Int // io.github.abappi19.kmpquery/MutationOptions.retry.<get-retry>|<get-retry>(){}[0]
+        final fun <set-retry>(kotlin/Int) // io.github.abappi19.kmpquery/MutationOptions.retry.<set-retry>|<set-retry>(kotlin.Int){}[0]
+    final var retryDelay // io.github.abappi19.kmpquery/MutationOptions.retryDelay|{}retryDelay[0]
+        final fun <get-retryDelay>(): kotlin/Function1<kotlin/Int, kotlin.time/Duration> // io.github.abappi19.kmpquery/MutationOptions.retryDelay.<get-retryDelay>|<get-retryDelay>(){}[0]
+        final fun <set-retryDelay>(kotlin/Function1<kotlin/Int, kotlin.time/Duration>) // io.github.abappi19.kmpquery/MutationOptions.retryDelay.<set-retryDelay>|<set-retryDelay>(kotlin.Function1<kotlin.Int,kotlin.time.Duration>){}[0]
+    final var scope // io.github.abappi19.kmpquery/MutationOptions.scope|{}scope[0]
+        final fun <get-scope>(): kotlin/String? // io.github.abappi19.kmpquery/MutationOptions.scope.<get-scope>|<get-scope>(){}[0]
+        final fun <set-scope>(kotlin/String?) // io.github.abappi19.kmpquery/MutationOptions.scope.<set-scope>|<set-scope>(kotlin.String?){}[0]
 }
 
 final class <#A: kotlin/Any?> io.github.abappi19.kmpquery/Query { // io.github.abappi19.kmpquery/Query|null[0]
@@ -172,6 +184,7 @@ final class io.github.abappi19.kmpquery/QueryClient { // io.github.abappi19.kmpq
     final fun cancelQueries(io.github.abappi19.kmpquery/QueryKey? = ...) // io.github.abappi19.kmpquery/QueryClient.cancelQueries|cancelQueries(io.github.abappi19.kmpquery.QueryKey?){}[0]
     final fun close() // io.github.abappi19.kmpquery/QueryClient.close|close(){}[0]
     final fun invalidateQueries(io.github.abappi19.kmpquery/QueryKey? = ...) // io.github.abappi19.kmpquery/QueryClient.invalidateQueries|invalidateQueries(io.github.abappi19.kmpquery.QueryKey?){}[0]
+    final fun isMutating(io.github.abappi19.kmpquery/QueryKey? = ...): kotlin/Int // io.github.abappi19.kmpquery/QueryClient.isMutating|isMutating(io.github.abappi19.kmpquery.QueryKey?){}[0]
     final fun refetchQueries(io.github.abappi19.kmpquery/QueryKey? = ..., kotlin/Boolean = ...) // io.github.abappi19.kmpquery/QueryClient.refetchQueries|refetchQueries(io.github.abappi19.kmpquery.QueryKey?;kotlin.Boolean){}[0]
     final fun removeQueries(io.github.abappi19.kmpquery/QueryKey? = ...) // io.github.abappi19.kmpquery/QueryClient.removeQueries|removeQueries(io.github.abappi19.kmpquery.QueryKey?){}[0]
     final fun resetQueries(io.github.abappi19.kmpquery/QueryKey? = ...) // io.github.abappi19.kmpquery/QueryClient.resetQueries|resetQueries(io.github.abappi19.kmpquery.QueryKey?){}[0]

@@ -154,10 +154,16 @@ public class QueryClient
             entry.persister?.let { p -> scope.launch { p.save(data, now()) } }
         }
 
+        private val mutationTracker = MutationTracker()
+
+        /** How many mutations are running, only those under [mutationKey] when given. */
+        public fun isMutating(mutationKey: QueryKey? = null): Int =
+            mutationTracker.pending.value.count { mutationKey == null || it?.startsWith(mutationKey) == true }
+
         public fun <V, R> mutation(
             options: MutationOptions<V, R>.() -> Unit = {},
             mutationFn: suspend (variables: V) -> R,
-        ): Mutation<V, R> = Mutation(scope, MutationOptions<V, R>().apply(options), mutationFn)
+        ): Mutation<V, R> = Mutation(scope, MutationOptions<V, R>().apply(options), mutationTracker, mutationFn)
 
         /**
          * Fetches when the data is missing or stale and returns it, or throws the error. Fresh data is returned as is.
