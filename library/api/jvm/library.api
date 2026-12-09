@@ -76,10 +76,13 @@ public final class io/github/abappi19/kmpquery/QueryClient {
 	public fun <init> ()V
 	public fun <init> (Lio/github/abappi19/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Lio/github/abappi19/kmpquery/Persistence;Lkotlin/jvm/functions/Function0;)V
 	public synthetic fun <init> (Lio/github/abappi19/kmpquery/QueryOptions;Lkotlinx/coroutines/CoroutineScope;Lio/github/abappi19/kmpquery/Persistence;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun cancelQueries-XNdaXlQ (Ljava/util/List;)V
+	public static synthetic fun cancelQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun close ()V
 	public final fun fetchQuery-eXkSMVs (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun fetchQuery-eXkSMVs$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun getQueryData-ykCWnbM (Ljava/util/List;)Ljava/lang/Object;
+	public final fun getQueryState-ykCWnbM (Ljava/util/List;)Lio/github/abappi19/kmpquery/QueryState;
 	public final fun invalidateQueries-XNdaXlQ (Ljava/util/List;)V
 	public static synthetic fun invalidateQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun mutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lio/github/abappi19/kmpquery/Mutation;
@@ -92,6 +95,8 @@ public final class io/github/abappi19/kmpquery/QueryClient {
 	public static synthetic fun refetchQueries-B-IK6Rc$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ZILjava/lang/Object;)V
 	public final fun removeQueries-XNdaXlQ (Ljava/util/List;)V
 	public static synthetic fun removeQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun resetQueries-XNdaXlQ (Ljava/util/List;)V
+	public static synthetic fun resetQueries-XNdaXlQ$default (Lio/github/abappi19/kmpquery/QueryClient;Ljava/util/List;ILjava/lang/Object;)V
 	public final fun setQueryData-ng2Ok40 (Ljava/util/List;Ljava/lang/Object;)V
 }
 

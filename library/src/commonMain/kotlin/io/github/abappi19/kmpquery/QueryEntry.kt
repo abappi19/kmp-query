@@ -48,6 +48,15 @@ internal class QueryEntry(
         setData(data)
     }
 
+    /** Drops the result of a fetch that is running; the request itself isn't aborted. */
+    fun cancel() = writes.update { it + 1 }
+
+    /** Back to no data and no error. The next fetch starts fresh even if an old one is still running. */
+    fun reset() {
+        cancel()
+        state.value = QueryState()
+    }
+
     fun invalidate() = invalidations.update { it + 1 }
 
     fun isStale(staleTime: Duration): Boolean {
@@ -96,6 +105,7 @@ internal class QueryEntry(
                 val data = withRetry(options, queryFn)
                 if (writes.value != writesAtStart) {
                     state.update { it.copy(fetchStatus = FetchStatus.Idle) }
+                    if (invalidations.value != epoch) fetcher?.invoke()
                     return@launch
                 }
                 setData(data, epoch = epoch)
@@ -106,6 +116,10 @@ internal class QueryEntry(
                 state.update { it.copy(fetchStatus = FetchStatus.Idle) }
                 throw e
             } catch (e: Throwable) {
+                if (writes.value != writesAtStart) {
+                    state.update { it.copy(fetchStatus = FetchStatus.Idle) }
+                    return@launch
+                }
                 state.update { it.copy(status = QueryStatus.Error, fetchStatus = FetchStatus.Idle, error = e) }
             }
         }

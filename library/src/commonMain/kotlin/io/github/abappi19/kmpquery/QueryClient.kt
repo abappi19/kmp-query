@@ -178,6 +178,23 @@ public class QueryClient
             }
         }
 
+        /** Drops the result of fetches running for the entries under [queryKey] (all when null); data stays as it is. */
+        public fun cancelQueries(queryKey: QueryKey? = null) {
+            matching(queryKey).forEach { it.cancel() }
+        }
+
+        /** Puts the entries back to no data and refetches the active ones. */
+        public fun resetQueries(queryKey: QueryKey? = null) {
+            matching(queryKey).forEach {
+                it.reset()
+                if (it.isActive) it.fetcher?.invoke()
+            }
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        public fun <T> getQueryState(queryKey: QueryKey): QueryState<T>? =
+            entries.value[queryKey]?.state?.value as QueryState<T>?
+
         public fun close() {
             scope.cancel()
         }
