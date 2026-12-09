@@ -1,0 +1,16 @@
+package io.github.abappi19.kmpquery
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+
+/** Same names and defaults as TanStack Query. Set client-wide defaults on [QueryClient], override per query. */
+public data class QueryOptions(
+    /** How long fetched data counts as fresh. A query with fresh data isn't refetched when created. */
+    var staleTime: Duration = Duration.ZERO,
+    /** Retries after the first failure. */
+    var retry: Int = 3,
+    /** Wait before retry number `attempt` (0-based). Default doubles from 1 s up to 30 s. */
+    var retryDelay: (attempt: Int) -> Duration = { minOf(1000L shl minOf(it, 5), 30_000L).milliseconds },
+    /** When false the query never fetches by itself; `refetch()` still works. */
+    var enabled: Boolean = true,
+)

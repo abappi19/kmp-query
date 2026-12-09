@@ -1,0 +1,24 @@
+package io.github.abappi19.kmpquery
+
+public enum class QueryStatus { Pending, Error, Success }
+
+public enum class FetchStatus { Fetching, Idle }
+
+/**
+ * What a query holds right now, shaped like TanStack Query's result.
+ * `data` stays set while refetching, and a failed refetch keeps the last `data` and sets `error`.
+ *
+ * @property dataUpdatedAt Epoch milliseconds of the last successful fetch or `setQueryData`, 0 when none.
+ */
+public data class QueryState<out T>(
+    val status: QueryStatus = QueryStatus.Pending,
+    val fetchStatus: FetchStatus = FetchStatus.Idle,
+    val data: T? = null,
+    val error: Throwable? = null,
+    val dataUpdatedAt: Long = 0,
+) {
+    val isPending: Boolean get() = status == QueryStatus.Pending
+    val isSuccess: Boolean get() = status == QueryStatus.Success
+    val isError: Boolean get() = status == QueryStatus.Error
+    val isFetching: Boolean get() = fetchStatus == FetchStatus.Fetching
+}

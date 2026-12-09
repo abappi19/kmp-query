@@ -1,37 +1,26 @@
 import com.vanniktech.maven.publish.SonatypeHost
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.lang.module.ModuleFinder.compose
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.composeMultiplatform)
-    alias(libs.plugins.composeCompiler)
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.vanniktech.mavenPublish)
-    alias(libs.plugins.kotlin.serialization)
     id("maven-publish")
 }
 
 group = "io.github.abappi19"
-version = "1.0.0"
+version = "2.0.0-SNAPSHOT"
 
 kotlin {
+    explicitApi()
+    compilerOptions { optIn.add("kotlinx.coroutines.ExperimentalCoroutinesApi") } // test virtual-time APIs
     jvm()
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs {
-//        browser()
-        browser{
-            testTask {
-                useKarma {
-                    useSafari()
-//                    useChromeHeadless()
-                }
-            }
+        browser {
+            testTask { useKarma { useChromeHeadless() } }
         }
-
-        // ...
-        binaries.executable()
     }
 
     androidTarget {
@@ -49,27 +38,9 @@ kotlin {
     sourceSets {
         val commonMain by getting {
             dependencies {
-                //put your multiplatform dependencies here
-                implementation(libs.kotlinx.coroutines.core)
-                implementation(libs.kotlinx.serialization.core)
-                implementation(libs.kotlinx.serialization.json)
-                implementation(libs.google.gson)
-
-                //composable
-                implementation(compose.runtime)
-
-                // Crypto hash
-                implementation(project.dependencies.platform("org.kotlincrypto.hash:bom:0.7.0"))
-                implementation(libs.hash.md)
-
+                api(libs.kotlinx.coroutines.core)
             }
         }
-        val wasmJsMain by getting {
-            dependencies {
-                // Wasm-specific dependencies
-            }
-        }
-
         val commonTest by getting {
             dependencies {
                 implementation(libs.kotlin.test)
