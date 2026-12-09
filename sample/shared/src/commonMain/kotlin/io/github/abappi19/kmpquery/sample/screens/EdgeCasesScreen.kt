@@ -19,7 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.abappi19.kmpquery.compose.LocalQueryClient
+import io.github.abappi19.kmpquery.compose.rememberMutation
 import io.github.abappi19.kmpquery.compose.rememberQuery
+import io.github.abappi19.kmpquery.sample.data.Post
+import io.github.abappi19.kmpquery.sample.data.UsersApi
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import io.github.abappi19.kmpquery.sample.data.Connectivity
 import io.github.abappi19.kmpquery.sample.data.PostsApi
 import io.github.abappi19.kmpquery.sample.data.queryKeys
@@ -74,6 +80,43 @@ fun EdgeCasesScreen() {
             StatusLine(q.state)
             Text("data=${q.state.data?.title?.take(30)}")
             Button(onClick = q.refetch) { Text("Fetch now") }
+        }
+
+        Section("Invalidate on success", "A mutation that invalidates the polling query when it succeeds, so it refetches at once instead of waiting 5 s.") {
+            val save =
+                rememberMutation<String, Post>({
+                    onSuccess = { _, _, _ -> client.invalidateQueries(queryKeys.demo.polling) }
+                }) { title -> PostsApi.create(title) }
+            Button(onClick = { save.mutate("From the sample") }) { Text("Create post, then invalidate") }
+        }
+
+        Section("Invalidate by key", "invalidateQueries refetches active matches and marks inactive ones stale. refetchQueries(onlyStale) skips fresh entries.") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { client.invalidateQueries(queryKeys.posts.all) }) { Text("Invalidate posts") }
+                Button(onClick = { client.invalidateQueries(queryKeys.users.all) }) { Text("Invalidate users") }
+            }
+            Button(onClick = { client.refetchQueries(onlyStale = true) }) { Text("Refetch stale only") }
+        }
+
+        Section("Inspect and fetch imperatively", "getQueryState, getQueriesData and fetchQuery work outside composition.") {
+            val scope = rememberCoroutineScope()
+            var report by remember { mutableStateOf("") }
+            Button(
+                onClick = {
+                    val state = client.getQueryState<Any>(queryKeys.demo.polling)
+                    val posts = client.getQueriesData<Any>(queryKeys.posts.all)
+                    report = "polling: ${state?.status}/${state?.fetchStatus}; ${posts.size} posts entries, ${posts.count { it.second != null }} with data"
+                },
+            ) { Text("Read the cache") }
+            Button(
+                onClick = {
+                    scope.launch {
+                        report = runCatching { client.fetchQuery(queryKeys.users.detail(1)) { UsersApi.get(1) }.name }
+                            .fold({ "fetchQuery returned $it" }, { "fetchQuery failed: ${it.message}" })
+                    }
+                },
+            ) { Text("fetchQuery user 1") }
+            if (report.isNotEmpty()) Text(report)
         }
 
         Section("Cache controls", "Act on many queries at once, by key prefix.") {

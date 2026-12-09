@@ -16,18 +16,17 @@ import io.github.abappi19.kmpquery.sample.data.Post
 import io.github.abappi19.kmpquery.sample.data.PostsApi
 import io.github.abappi19.kmpquery.sample.data.queryKeys
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Two edge cases: `initialData` shows the post from the list at once while the fresh copy loads, and the comments
- * are a dependent query, composed only after the post query has succeeded.
+ * are a dependent query, staleTime comes from `setQueryDefaults(queryKeys.posts.all)`, composed only after the post query has succeeded.
  */
 @Composable
 fun PostDetailScreen(
     post: Post,
     onBack: () -> Unit,
 ) {
-    val detail = rememberQuery(queryKeys.posts.detail(post.id), { initialData = { post }; staleTime = 30.seconds }) { PostsApi.get(post.id) }
+    val detail = rememberQuery(queryKeys.posts.detail(post.id), { initialData = { post } }) { PostsApi.get(post.id) }
     val shown = detail.state.data ?: post
 
     Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {

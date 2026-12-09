@@ -10,4 +10,7 @@ val queryClient =
         defaultOptions = QueryOptions(staleTime = 5.seconds, retry = 2),
         persistence = Persistence(SettingsPersistor(), buster = "v1"),
         online = Connectivity.online,
-    )
+    ).apply {
+        // Defaults by key prefix: every posts query is fresh for 30 s unless it says otherwise.
+        setQueryDefaults(queryKeys.posts.all) { staleTime = 30.seconds }
+    }

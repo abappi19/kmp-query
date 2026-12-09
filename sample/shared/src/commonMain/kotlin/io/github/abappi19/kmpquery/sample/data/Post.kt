@@ -3,6 +3,10 @@ package io.github.abappi19.kmpquery.sample.data
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -19,6 +23,12 @@ object PostsApi {
         http.get("$BASE_URL/posts") {
             parameter("_page", page)
             parameter("_limit", POSTS_PAGE_SIZE)
+        }.body()
+
+    suspend fun create(title: String): Post =
+        http.post("$BASE_URL/posts") {
+            contentType(ContentType.Application.Json)
+            setBody(Post(userId = 1, id = 0, title = title, body = "Created from the sample"))
         }.body()
 
     suspend fun get(id: Int): Post = http.get("$BASE_URL/posts/$id").body()

@@ -72,6 +72,9 @@ fun TodosScreen() {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = todos.refetch) { Text("Refetch") }
+            Button(onClick = { client.setQueriesData<List<Todo>>(queryKeys.todos) { old -> old.orEmpty().map { it.copy(completed = true) } } }) {
+                Text("Complete all")
+            }
             Button(onClick = { add.mutate("New todo ${state.data.orEmpty().size + 1}") }) { Text("Add todo") }
         }
     }

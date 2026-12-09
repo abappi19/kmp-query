@@ -399,10 +399,10 @@ Run the library tests with `./gradlew :library:jvmTest` and `:library:linuxX64Te
 
 | Screen | Shows |
 |---|---|
-| Todos | Persisted list, optimistic add and toggle with rollback (toggling an added todo fails with 404 and rolls back) |
-| Posts | `rememberInfiniteQuery` with Load more and Refetch all pages; tapping a post opens a detail with `initialData` from the list and a comments query |
+| Todos | Persisted list, optimistic add and toggle with rollback (toggling an added todo fails with 404 and rolls back), and `setQueriesData` behind "Complete all" |
+| Posts | `rememberInfiniteQuery` with Load more and Refetch all pages; tapping a post opens a detail with `initialData` from the list and a comments query; their `staleTime` comes from `setQueryDefaults(queryKeys.posts.all)` |
 | Users | `staleTime = Duration.INFINITE` with persistence, and `prefetchQuery` of every user's details |
-| Edge cases | Pretend offline (paused fetch), a failing request with retries, polling every 5 s, a disabled query, and cache controls (`invalidateQueries`, `cancelQueries`, `resetQueries`, `removeQueries`) with `isFetching` and `isMutating` counts |
+| Edge cases | Pretend offline (paused fetch), a failing request with retries, polling every 5 s, a disabled query, a mutation that invalidates the polling query on success, invalidate by key prefix and `refetchQueries(onlyStale)`, `getQueryState`, `getQueriesData` and `fetchQuery` outside composition, and cache controls (`invalidateQueries`, `cancelQueries`, `resetQueries`, `removeQueries`) with `isFetching` and `isMutating` counts |
 
 Run it from `sample/`:
 
