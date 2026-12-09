@@ -284,5 +284,17 @@ final value class io.github.abappi19.kmpquery/QueryKey { // io.github.abappi19.k
     final fun toString(): kotlin/String // io.github.abappi19.kmpquery/QueryKey.toString|toString(){}[0]
 }
 
+open class io.github.abappi19.kmpquery/KeyGroup { // io.github.abappi19.kmpquery/KeyGroup|null[0]
+    constructor <init>(io.github.abappi19.kmpquery/QueryKey = ...) // io.github.abappi19.kmpquery/KeyGroup.<init>|<init>(io.github.abappi19.kmpquery.QueryKey){}[0]
+
+    final val all // io.github.abappi19.kmpquery/KeyGroup.all|{}all[0]
+        final fun <get-all>(): io.github.abappi19.kmpquery/QueryKey // io.github.abappi19.kmpquery/KeyGroup.all.<get-all>|<get-all>(){}[0]
+
+    final fun <#A1: io.github.abappi19.kmpquery/KeyGroup> group(kotlin/Function1<io.github.abappi19.kmpquery/QueryKey, #A1>): kotlin.properties/PropertyDelegateProvider<io.github.abappi19.kmpquery/KeyGroup, kotlin.properties/ReadOnlyProperty<io.github.abappi19.kmpquery/KeyGroup, #A1>> // io.github.abappi19.kmpquery/KeyGroup.group|group(kotlin.Function1<io.github.abappi19.kmpquery.QueryKey,0:0>){0§<io.github.abappi19.kmpquery.KeyGroup>}[0]
+    final fun <#A1: kotlin/Any?> keyWith(): kotlin.properties/PropertyDelegateProvider<io.github.abappi19.kmpquery/KeyGroup, kotlin.properties/ReadOnlyProperty<io.github.abappi19.kmpquery/KeyGroup, kotlin/Function1<#A1, io.github.abappi19.kmpquery/QueryKey>>> // io.github.abappi19.kmpquery/KeyGroup.keyWith|keyWith(){0§<kotlin.Any?>}[0]
+    final fun key(kotlin/Array<out kotlin/Any?>...): kotlin.properties/PropertyDelegateProvider<io.github.abappi19.kmpquery/KeyGroup, kotlin.properties/ReadOnlyProperty<io.github.abappi19.kmpquery/KeyGroup, io.github.abappi19.kmpquery/QueryKey>> // io.github.abappi19.kmpquery/KeyGroup.key|key(kotlin.Array<out|kotlin.Any?>...){}[0]
+    final fun keyOf(kotlin/Array<out kotlin/Any?>...): io.github.abappi19.kmpquery/QueryKey // io.github.abappi19.kmpquery/KeyGroup.keyOf|keyOf(kotlin.Array<out|kotlin.Any?>...){}[0]
+}
+
 final fun io.github.abappi19.kmpquery/queryKey(kotlin/Array<out kotlin/Any?>...): io.github.abappi19.kmpquery/QueryKey // io.github.abappi19.kmpquery/queryKey|queryKey(kotlin.Array<out|kotlin.Any?>...){}[0]
 final inline fun <#A: reified kotlin/Any?> (io.github.abappi19.kmpquery/QueryOptions).io.github.abappi19.kmpquery/persist() // io.github.abappi19.kmpquery/persist|persist@io.github.abappi19.kmpquery.QueryOptions(){0§<kotlin.Any?>}[0]

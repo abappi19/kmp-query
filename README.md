@@ -65,6 +65,27 @@ client.query(queryKey("todos", userId), { staleTime = 30.seconds; retry = 1 }) {
 | `refetchInterval` | none | Refetch this often while something collects the query |
 | `enabled` | true | When false, only `refetch()` fetches |
 
+### Key builder
+
+Declare the keys once and the IDE suggests them. The property name is the key part, so there are no strings to repeat:
+
+```kotlin
+object Keys : KeyGroup() {
+    val todos by key()
+    val auth by group(::Auth)
+
+    class Auth(prefix: QueryKey) : KeyGroup(prefix) {
+        val me by key()                                    // Keys.auth.me       = ["auth", "me"]
+        val user by keyWith<String>()                      // Keys.auth.user(id) = ["auth", "user", id]
+        fun posts(id: String, page: Int) = keyOf("posts", id, page)
+    }
+}
+
+client.query(Keys.auth.me) { api.me() }
+client.query(Keys.auth.user(userId)) { api.user(userId) }
+client.invalidateQueries(Keys.auth.all)                    // everything under "auth"
+```
+
 ### Keys, invalidation, manual data
 
 ```kotlin

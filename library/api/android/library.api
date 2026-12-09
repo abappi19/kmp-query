@@ -7,6 +7,16 @@ public final class io/github/abappi19/kmpquery/FetchStatus : java/lang/Enum {
 	public static fun values ()[Lio/github/abappi19/kmpquery/FetchStatus;
 }
 
+public class io/github/abappi19/kmpquery/KeyGroup {
+	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAll-xiGockg ()Ljava/util/List;
+	protected final fun group (Lkotlin/jvm/functions/Function1;)Lkotlin/properties/PropertyDelegateProvider;
+	protected final fun key ([Ljava/lang/Object;)Lkotlin/properties/PropertyDelegateProvider;
+	protected final fun keyOf-50hFK7Q ([Ljava/lang/Object;)Ljava/util/List;
+	protected final fun keyWith ()Lkotlin/properties/PropertyDelegateProvider;
+}
+
 public final class io/github/abappi19/kmpquery/Mutation {
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun mutate (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
