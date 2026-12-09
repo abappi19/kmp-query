@@ -1,5 +1,6 @@
 package io.github.abappi19.kmpquery
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -8,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -140,6 +142,41 @@ public class QueryClient
             options: MutationOptions<V, R>.() -> Unit = {},
             mutationFn: suspend (variables: V) -> R,
         ): Mutation<V, R> = Mutation(scope, MutationOptions<V, R>().apply(options), mutationFn)
+
+        /**
+         * Fetches when the data is missing or stale and returns it, or throws the error. Fresh data is returned as is.
+         * Works for disabled queries too.
+         */
+        public suspend fun <T> fetchQuery(
+            queryKey: QueryKey,
+            options: QueryOptions.() -> Unit = {},
+            queryFn: suspend () -> T,
+        ): T {
+            val q =
+                query(queryKey, {
+                    options()
+                    enabled = true
+                    refetchOnMount = true
+                }, queryFn)
+            val s = q.state.first { !it.isFetching && !it.isPending }
+            if (s.isError) throw s.error!!
+            @Suppress("UNCHECKED_CAST")
+            return s.data as T
+        }
+
+        /** [fetchQuery] that ignores the result and the error, to warm the cache before a screen needs it. */
+        public suspend fun <T> prefetchQuery(
+            queryKey: QueryKey,
+            options: QueryOptions.() -> Unit = {},
+            queryFn: suspend () -> T,
+        ) {
+            try {
+                fetchQuery(queryKey, options, queryFn)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+            }
+        }
 
         public fun close() {
             scope.cancel()
