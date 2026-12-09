@@ -39,7 +39,7 @@ commonMain.dependencies {
 | `kmp-query` | Android (minSdk 24), JVM, iosArm64, iosSimulatorArm64, iosX64, wasmJs, linuxX64 |
 | `kmp-query-compose` | Android, JVM, iosArm64, iosSimulatorArm64, wasmJs |
 
-`kmp-query-compose` depends on `kmp-query` through `api`, so the Compose artifact alone is enough for Compose apps. Built with Kotlin 2.4.10, AGP 9.1.1, Compose Multiplatform 1.11.1, kotlinx.coroutines 1.11.0, kotlinx.serialization 1.13.0, and Gradle 9.6.1.
+`kmp-query-compose` depends on `kmp-query` through `api`, so the Compose artifact alone is enough for Compose apps. Built with Kotlin 2.4.10, AGP 9.1.1, Compose Multiplatform 1.11.1, kotlinx.coroutines 1.11.0, kotlinx.serialization 1.13.0, and Gradle 9.6.1, so use Kotlin 2.4 or newer in the app that depends on it.
 
 ## Quick start
 
@@ -446,6 +446,30 @@ Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` 
 | `staleTime`, `gcTime`, `retry`, `retryDelay`, `refetchInterval`, `enabled`, `initialData`, `structuralSharing` | same option names |
 | `persistQueryClient`, persisters | `Persistence`, `QueryPersistor`, `persist<T>()` |
 | `status`, `fetchStatus`, `isPending`, `isLoading`, `isRefetching` | same names on `QueryState` |
+
+## Compared with other approaches
+
+How KMP Query compares with the common ways KMP apps handle server data today. ✓ built in, ~ partial or partly hand-written, ✗ not provided.
+
+| Feature | KMP Query | Hand-rolled repository and `StateFlow` | Offline-first store library | Database-reactive flows |
+|---|:-:|:-:|:-:|:-:|
+| Dedupes requests for the same key | ✓ | ✗ | ✓ | ✗ |
+| Stale time and background refetch | ✓ | ✗ | ~ | ✗ |
+| Refetch on resume and reconnect | ✓ ¹ | ✗ | ~ | ✗ |
+| Retry with backoff | ✓ | ✗ | ~ | ✗ |
+| Invalidate by key prefix | ✓ | ✗ | ~ | ✗ |
+| Optimistic update with rollback | ✓ | ✗ | ~ | ✓ |
+| Pagination | ✓ | ✗ | ~ | ~ |
+| Compose bindings | ✓ | ~ | ~ | ~ |
+| Same code on Android, iOS, desktop and web | ✓ | ✓ | ~ | ~ |
+| Offline persistence | ~ ² | ~ | ✓ | ✓ |
+| Query by fields, joins | ✗ | ✗ | ✗ | ✓ |
+| Little code per endpoint | ✓ | ✗ | ~ | ✗ |
+
+¹ Resume needs `QueryClientProvider`; reconnect needs the `online` flow you pass in.
+² You write the `QueryPersistor` adapter for your storage library, and the whole cache entry is stored as one value.
+
+KMP Query manages server state. If the app needs a local database it can query by fields, keep the database as the source of truth and use KMP Query for the network side.
 
 ## Not included
 
