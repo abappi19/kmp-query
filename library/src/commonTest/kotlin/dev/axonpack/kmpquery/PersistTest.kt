@@ -177,6 +177,34 @@ class PersistTest {
         }
 
     @Test
+    fun `an infinite query is stored and its pages are restored`() =
+        runTest {
+            val store = MapPersistor()
+            val opts: QueryOptions.() -> Unit = {
+                persist<InfiniteData<String, Int>>()
+                staleTime = 1.hours
+            }
+            val infinite = InfiniteOptions<String, Int>(1, { _, _, last, _ -> last + 1 })
+            val first = client(store).infiniteQuery(key, infinite, opts) { "page$it" }
+            runCurrent()
+            first.fetchNextPage()
+            runCurrent()
+
+            val restored = client(store).infiniteQuery(key, infinite, opts) { "new$it" }
+            runCurrent()
+            assertEquals(
+                listOf("page1", "page2"),
+                restored.state.value.data
+                    ?.pages,
+            )
+            assertEquals(
+                listOf(1, 2),
+                restored.state.value.data
+                    ?.pageParams,
+            )
+        }
+
+    @Test
     fun `storage keys differ for different parts`() {
         assertNotEquals(queryKey("a:b").storageKey(), queryKey("a", "b").storageKey())
         assertNotEquals(queryKey(1).storageKey(), queryKey("1").storageKey())

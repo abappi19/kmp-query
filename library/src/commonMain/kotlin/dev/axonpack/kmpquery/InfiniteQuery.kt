@@ -5,8 +5,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 
 /** The pages loaded so far and the parameter each was fetched with, like TanStack's `InfiniteData`. */
+@Serializable
 public data class InfiniteData<Page, Param>(
     val pages: List<Page>,
     val pageParams: List<Param>,

@@ -109,6 +109,28 @@ final class <#A: kotlin/Any?, #B: kotlin/Any?> dev.axonpack.kmpquery/InfiniteDat
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.axonpack.kmpquery/InfiniteData.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.axonpack.kmpquery/InfiniteData.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // dev.axonpack.kmpquery/InfiniteData.toString|toString(){}[0]
+
+    final class <#A1: kotlin/Any?, #B1: kotlin/Any?> $serializer : kotlinx.serialization.internal/GeneratedSerializer<dev.axonpack.kmpquery/InfiniteData<#A1, #B1>> { // dev.axonpack.kmpquery/InfiniteData.$serializer|null[0]
+        constructor <init>(kotlinx.serialization/KSerializer<#A1>, kotlinx.serialization/KSerializer<#B1>) // dev.axonpack.kmpquery/InfiniteData.$serializer.<init>|<init>(kotlinx.serialization.KSerializer<1:0>;kotlinx.serialization.KSerializer<1:1>){}[0]
+
+        final val descriptor // dev.axonpack.kmpquery/InfiniteData.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // dev.axonpack.kmpquery/InfiniteData.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+        final val typeSerial0 // dev.axonpack.kmpquery/InfiniteData.$serializer.typeSerial0|{}typeSerial0[0]
+        final val typeSerial1 // dev.axonpack.kmpquery/InfiniteData.$serializer.typeSerial1|{}typeSerial1[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // dev.axonpack.kmpquery/InfiniteData.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): dev.axonpack.kmpquery/InfiniteData<#A1, #B1> // dev.axonpack.kmpquery/InfiniteData.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, dev.axonpack.kmpquery/InfiniteData<#A1, #B1>) // dev.axonpack.kmpquery/InfiniteData.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;dev.axonpack.kmpquery.InfiniteData<1:0,1:1>){}[0]
+        final fun typeParametersSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // dev.axonpack.kmpquery/InfiniteData.$serializer.typeParametersSerializers|typeParametersSerializers(){}[0]
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // dev.axonpack.kmpquery/InfiniteData.Companion|null[0]
+        final val $cachedDescriptor // dev.axonpack.kmpquery/InfiniteData.Companion.$cachedDescriptor|{}$cachedDescriptor[0]
+            final fun <get-$cachedDescriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // dev.axonpack.kmpquery/InfiniteData.Companion.$cachedDescriptor.<get-$cachedDescriptor>|<get-$cachedDescriptor>(){}[0]
+
+        final fun <#A2: kotlin/Any?, #B2: kotlin/Any?> serializer(kotlinx.serialization/KSerializer<#A2>, kotlinx.serialization/KSerializer<#B2>): kotlinx.serialization/KSerializer<dev.axonpack.kmpquery/InfiniteData<#A2, #B2>> // dev.axonpack.kmpquery/InfiniteData.Companion.serializer|serializer(kotlinx.serialization.KSerializer<0:0>;kotlinx.serialization.KSerializer<0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.axonpack.kmpquery/InfiniteData.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
 }
 
 final class <#A: kotlin/Any?, #B: kotlin/Any?> dev.axonpack.kmpquery/Mutation { // dev.axonpack.kmpquery/Mutation|null[0]

@@ -357,6 +357,7 @@ client.query(queryKeys.todos, { persist<List<Todo>>() }) { api.getTodos() }
 - On start the stored copy is shown at once with its original age, then refetched if stale. `isRestoring` is true until it has loaded.
 - `buster`: data saved under another value is dropped. Change it when a stored type changes shape.
 - `maxAge`: older data is dropped instead of shown.
+- Infinite queries persist too: use `persist<InfiniteData<Page, Param>>()`.
 - Unreadable data is removed. Storage errors never fail a query.
 - `setQueryData` also saves, and `removeQueries` also deletes from storage.
 
