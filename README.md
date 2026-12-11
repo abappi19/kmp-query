@@ -38,8 +38,8 @@ commonMain.dependencies {
 
 | Artifact | Targets |
 |---|---|
-| `kmp-query` | Android (minSdk 24), JVM, iosArm64, iosSimulatorArm64, iosX64, wasmJs, linuxX64 |
-| `kmp-query-compose` | Android, JVM, iosArm64, iosSimulatorArm64, wasmJs |
+| `kmp-query` | Android (minSdk 24), JVM, iosArm64, iosSimulatorArm64, iosX64, js (browser), wasmJs, linuxX64 |
+| `kmp-query-compose` | Android, JVM, iosArm64, iosSimulatorArm64, js (browser), wasmJs |
 
 `kmp-query-compose` depends on `kmp-query` through `api`, so the Compose artifact alone is enough for Compose apps. Built with Kotlin 2.5.0, AGP 9.5.3, Compose Multiplatform 1.13.0, kotlinx.coroutines 1.11.0, kotlinx.serialization 1.13.0, and Gradle 9.6.1, so use Kotlin 2.5 or newer in the app that depends on it.
 

@@ -19,6 +19,7 @@ kotlin {
             testTask { useKarma { useChromeHeadless() } }
         }
     }
+    js { browser() }
     android {
         namespace = "dev.axonpack.kmpquery"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
