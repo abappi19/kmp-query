@@ -43,6 +43,7 @@ public final class dev/axonpack/kmpquery/InfiniteQuery {
 }
 
 public class dev/axonpack/kmpquery/KeyGroup {
+	public fun <init> ()V
 	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAll-wayO_8M ()Ljava/util/List;
@@ -202,6 +203,7 @@ public final class dev/axonpack/kmpquery/QueryKeyKt {
 }
 
 public final class dev/axonpack/kmpquery/QueryOptions {
+	public fun <init> ()V
 	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLdev/axonpack/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLdev/axonpack/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-UwyO8pc ()J

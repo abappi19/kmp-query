@@ -1,0 +1,35 @@
+public final class dev/axonpack/kmpquery/compose/LocalQueryClientKt {
+	public static final fun getLocalQueryClient ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class dev/axonpack/kmpquery/compose/QueryClientProviderKt {
+	public static final fun QueryClientProvider (Ldev/axonpack/kmpquery/QueryClient;Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun QueryClientProvider (Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class dev/axonpack/kmpquery/compose/QueryResult {
+	public static final field $stable I
+	public fun <init> (Ldev/axonpack/kmpquery/QueryState;Lkotlin/jvm/functions/Function0;)V
+	public final fun getRefetch ()Lkotlin/jvm/functions/Function0;
+	public final fun getState ()Ldev/axonpack/kmpquery/QueryState;
+}
+
+public final class dev/axonpack/kmpquery/compose/RememberInfiniteQueryKt {
+	public static final fun rememberInfiniteQuery-t1IozE4 (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;Ldev/axonpack/kmpquery/InfiniteOptions;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Ldev/axonpack/kmpquery/InfiniteQuery;
+}
+
+public final class dev/axonpack/kmpquery/compose/RememberIsFetchingKt {
+	public static final fun rememberIsFetching-BYKlSFM (Ljava/util/List;Landroidx/compose/runtime/Composer;II)I
+	public static final fun rememberIsMutating-BYKlSFM (Ljava/util/List;Landroidx/compose/runtime/Composer;II)I
+}
+
+public final class dev/axonpack/kmpquery/compose/RememberMutationKt {
+	public static final fun rememberMutation (Ldev/axonpack/kmpquery/QueryClient;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Ldev/axonpack/kmpquery/Mutation;
+	public static final fun rememberMutation (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Ldev/axonpack/kmpquery/Mutation;
+}
+
+public final class dev/axonpack/kmpquery/compose/RememberQueryKt {
+	public static final fun rememberQuery-crdtWIk (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Ldev/axonpack/kmpquery/compose/QueryResult;
+	public static final fun rememberQuery-z6FOVRo (Ldev/axonpack/kmpquery/QueryClient;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Ldev/axonpack/kmpquery/compose/QueryResult;
+}
+
