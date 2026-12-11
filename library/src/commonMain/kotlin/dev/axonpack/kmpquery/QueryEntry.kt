@@ -115,13 +115,21 @@ internal class QueryEntry(
         then: () -> Unit,
     ) {
         persister = p
-        state.update { it.copy(isRestoring = true) }
         val job =
-            restoreJob.value ?: scope
-                .launch {
-                    p.restore()?.let { (data, at) -> if (state.value.status == QueryStatus.Pending) setData(data, at) }
-                    state.update { it.copy(isRestoring = false) }
-                }.also { restoreJob.value = it }
+            restoreJob.value ?: run {
+                state.update { it.copy(isRestoring = true) }
+                scope
+                    .launch {
+                        p.restore()?.let { (data, at) ->
+                            if (state.value.status ==
+                                QueryStatus.Pending
+                            ) {
+                                setData(data, at)
+                            }
+                        }
+                        state.update { it.copy(isRestoring = false) }
+                    }.also { restoreJob.value = it }
+            }
         scope.launch {
             job.join()
             then()
