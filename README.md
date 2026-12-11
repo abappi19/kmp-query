@@ -516,6 +516,10 @@ KMP Query manages server state. If the app needs a local database it can query b
 - Structural sharing compares the top level only.
 - Cancelling stops the fetch coroutine. Requests made with a cancellable client (Ktor, OkHttp, ...) are aborted; blocking calls that ignore cancellation run to the end and their result is dropped.
 
+## Migrating from 2.0.1
+
+The API only grows. The app that depends on kmp-query now needs Kotlin 2.5 or newer; 2.0.1 also worked on Kotlin 2.4.
+
 ## Migrating from 2.0.0
 
 2.0.1 changes only where the library lives; the API is the same as 2.0.0.
