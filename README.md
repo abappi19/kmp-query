@@ -4,6 +4,9 @@
 
 Data fetching and caching for Kotlin Multiplatform, modelled on [TanStack Query](https://tanstack.com/query). Names and defaults match, so the TanStack documentation mostly applies. This page documents everything the library has.
 
+> [!TIP]
+> **Example app:** [Kmp-query-example](https://github.com/abappi19/Kmp-query-example) is a full app built on this library: a product feed with paging, optimistic edits, persistence and offline pausing, on Android, iOS, desktop and the web. [Try the live web demo](https://abappi19.github.io/Kmp-query-example/).
+
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Concepts](#concepts)
@@ -69,7 +72,7 @@ fun Todos() {
 
 Without Compose, `client.query(...)` returns a `Query<T>` whose `state` is a `StateFlow`.
 
-For a full working app, see [Kmp-query-example](https://github.com/abappi19/Kmp-query-example). It has a product feed with paging, optimistic edits, persistence and offline pausing, and runs on Android, iOS, desktop and the web. You can try the [live web demo](https://abappi19.github.io/Kmp-query-example/) in a browser. The snippets below link to the matching files in it.
+The snippets below link to the matching files in the [example app](https://github.com/abappi19/Kmp-query-example).
 
 ## Concepts
 
