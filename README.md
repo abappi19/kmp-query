@@ -15,6 +15,7 @@ Data fetching and caching for Kotlin Multiplatform, modelled on [TanStack Query]
 - [Polling, enabled and initial data](#polling-enabled-and-initial-data)
 - [Structural sharing](#structural-sharing)
 - [Persistence](#persistence)
+- [Client-only state](#client-only-state)
 - [Compose](#compose)
 - [Testing](#testing)
 - [Sample app](#sample-app)
@@ -67,6 +68,8 @@ fun Todos() {
 ```
 
 Without Compose, `client.query(...)` returns a `Query<T>` whose `state` is a `StateFlow`.
+
+For a full working app, see [Kmp-query-example](https://github.com/abappi19/Kmp-query-example). It has a product feed with paging, optimistic edits, persistence and offline pausing, and runs on Android, iOS, desktop and the web. You can try the [live web demo](https://abappi19.github.io/Kmp-query-example/) in a browser. The snippets below link to the matching files in it.
 
 ## Concepts
 
@@ -237,6 +240,26 @@ val add = rememberMutation<String, Todo>({
 
 `setQueryData` wins over a fetch that is already running, so a late response can't undo the optimistic value.
 
+When the item shows up in several cached lists, snapshot them all with `getQueriesData`, rewrite them with `setQueriesData`, put the snapshot back on error and refetch once the mutation settles:
+
+```kotlin
+val rename = rememberMutation<Rename, Todo>({
+    onMutate = { (id, title) ->
+        val before = client.getQueriesData<List<Todo>>(queryKeys.todos)   // every list under "todos"
+        client.setQueriesData<List<Todo>>(queryKeys.todos) { list ->
+            list?.map { if (it.id == id) it.copy(title = title) else it }.orEmpty()
+        }
+        before
+    }
+    onError = { _, _, before ->
+        (before as List<Pair<QueryKey, List<Todo>?>>).forEach { (key, data) -> client.setQueryData(key, data) }
+    }
+    onSettled = { _, _, _, _ -> client.invalidateQueries(queryKeys.todos) }
+}) { (id, title) -> api.rename(id, title) }
+```
+
+The app does this for a product's detail and every cached feed in [ProductMutations.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/feature/products/domain/ProductMutations.kt) and [PostMutations.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/feature/posts/domain/PostMutations.kt).
+
 ## Infinite queries
 
 ```kotlin
@@ -296,6 +319,28 @@ client.close()                                // cancels the scope
 
 `fetchQuery` works for disabled queries too. `ensureQueryData` is `fetchQuery` with `staleTime = Duration.INFINITE`.
 
+### Prefetch on hover or press
+
+`prefetchQuery` skips the request while the cached data is fresher than the `staleTime` you give it, so calling it on every hover or touch is cheap. Without a `staleTime` (the default is 0) every hover would fetch again. By the time the user clicks, the detail is usually cached:
+
+```kotlin
+@Composable
+fun PostCard(id: Int, onOpen: () -> Unit) {
+    val client = LocalQueryClient.current
+    val interactions = remember { MutableInteractionSource() }
+    LaunchedEffect(interactions) {
+        interactions.interactions
+            .filter { it is HoverInteraction.Enter || it is PressInteraction.Press }
+            .collect {
+                client.prefetchQuery(queryKeys.posts.detail(id), { staleTime = 30.seconds }) { api.post(id) }
+            }
+    }
+    Card(onClick = onOpen, interactionSource = interactions) { Text("Post $id") }
+}
+```
+
+Offline, a prefetch waits as a paused fetch, so the app skips it while `online` is false. See [PrefetchOnIntent.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/core/query/PrefetchOnIntent.kt).
+
 ## Network mode
 
 Give the client the app's connectivity as a `StateFlow<Boolean>`:
@@ -310,7 +355,15 @@ val client = QueryClient(online = networkMonitor.isOnline)
 | `Always` | Ignores the network |
 | `OfflineFirst` | Runs the first attempt even offline, then pauses retries while offline |
 
-Mutations wait the same way. The library doesn't detect the network itself.
+Mutations wait the same way, and so do the page loads of an infinite query: `fetchNextPage()` leaves `isFetchingNextPage` true and the entry `Paused` until the client is back online. The library doesn't detect the network itself.
+
+To show that to the user, read `isPaused` from the state:
+
+```kotlin
+val feed = client.rememberInfiniteQuery(queryKeys.posts.list, infinite) { page -> api.posts(page) }
+val state by feed.collectState()
+if (state.isPaused) Text("Offline, waiting for the network")
+```
 
 ## Polling, enabled and initial data
 
@@ -368,6 +421,37 @@ client.query(queryKeys.todos, { persist<List<Todo>>() }) { api.getTodos() }
 - Unreadable data is removed. Storage errors never fail a query.
 - `setQueryData` also saves, and `removeQueries` also deletes from storage.
 
+A persisted query can also set how long its data counts as fresh and how long it stays in memory. The sample keeps its category list this way ([ProductQueries.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/feature/products/domain/ProductQueries.kt)):
+
+```kotlin
+val categories = rememberQuery(queryKeys.products.categories, {
+    staleTime = 1.days          // fresh for a day, so a restart shows it without a request
+    persist<List<Category>>()
+}) { api.categories() }
+```
+
+## Client-only state
+
+Data that only exists on the device can live in the cache as a query that never touches the network: it never goes stale, `NetworkMode.Always` keeps it from pausing, and `persist()` saves it. Read it once with `fetchQuery`, which loads it from storage, then write changes with `setQueryData`, which saves them again:
+
+```kotlin
+val settingsKey = queryKey("local", "settings")
+val localOptions: QueryOptions.() -> Unit = {
+    staleTime = Duration.INFINITE
+    gcTime = Duration.INFINITE
+    networkMode = NetworkMode.Always
+    persist<Settings>()
+}
+
+suspend fun readSettings(): Settings =
+    client.fetchQuery(settingsKey, localOptions) { client.getQueryData<Settings>(settingsKey) ?: Settings() }
+
+suspend fun saveSettings(change: (Settings) -> Settings) =
+    client.setQueryData(settingsKey, change(readSettings()))
+```
+
+The query function returns what is already cached, so invalidating the key can't wipe it. Wrap a read-modify-write in a `Mutex` if two writes can overlap. The sample uses this to keep edits that its fake API would otherwise forget on the next refetch: [LocalStore.kt](https://github.com/abappi19/Kmp-query-example/blob/main/shared/src/commonMain/kotlin/com/github/abappi19/kmp_query_example/core/query/LocalStore.kt).
+
 ## Compose
 
 `kmp-query-compose` package `dev.axonpack.kmpquery.compose`.
@@ -421,6 +505,8 @@ fun refetchesWhenStale() = runTest {
 Run the library tests with `./gradlew :library:jvmTest` and `:library:linuxX64Test`; Compose UI tests run on the desktop JVM with `./gradlew :compose:jvmTest`.
 
 ## Sample app
+
+The separate [Kmp-query-example](https://github.com/abappi19/Kmp-query-example) repository is a larger app built on this library, with a [live web demo](https://abappi19.github.io/Kmp-query-example/). The `sample/` folder here is the smaller one used to try the library from source.
 
 `sample/` is a separate Gradle build that includes the library through `includeBuild("..")`. It uses [JSONPlaceholder](https://jsonplaceholder.typicode.com) through Ktor. The API accepts writes but doesn't store them. The client uses `staleTime = 5.seconds`, `retry = 2`, `Persistence(SettingsPersistor(), buster = "v1")` and an `online` flow from a switch on the Edge cases screen.
 
