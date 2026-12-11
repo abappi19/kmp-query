@@ -320,10 +320,7 @@ public class QueryClient
             result =
                 InfiniteQuery(
                     query,
-                    scope,
                     infinite,
-                    { setQueryData(queryKey, it) },
-                    { entry(queryKey).fail(it) },
                     pageFn,
                 )
             return result

@@ -1,10 +1,7 @@
 package dev.axonpack.kmpquery
 
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 /** The pages loaded so far and the parameter each was fetched with, like TanStack's `InfiniteData`. */
@@ -35,10 +32,7 @@ public class InfiniteOptions<Page, Param : Any>(
 /** A query whose data grows page by page. Made by [QueryClient.infiniteQuery]. */
 public class InfiniteQuery<Page, Param : Any> internal constructor(
     private val query: Query<InfiniteData<Page, Param>>,
-    private val scope: CoroutineScope,
     private val config: InfiniteOptions<Page, Param>,
-    private val write: (InfiniteData<Page, Param>) -> Unit,
-    private val fail: (Throwable) -> Unit,
     private val pageFn: suspend (Param) -> Page,
 ) {
     /** The options this handle was made with, client and key defaults applied. */
@@ -60,10 +54,9 @@ public class InfiniteQuery<Page, Param : Any> internal constructor(
     /** Refetches every loaded page, one after another. */
     public fun refetch(): Unit = query.refetch()
 
-    public fun fetchNextPage(): Unit = load(fetchingNext) { d -> next(d)?.let { p -> insert(d, p, atEnd = true) } }
+    public fun fetchNextPage(): Unit = load(fetchingNext, atEnd = true, ::next)
 
-    public fun fetchPreviousPage(): Unit =
-        load(fetchingPrevious) { d -> previous(d)?.let { p -> insert(d, p, atEnd = false) } }
+    public fun fetchPreviousPage(): Unit = load(fetchingPrevious, atEnd = false, ::previous)
 
     private fun next(d: InfiniteData<Page, Param>): Param? =
         if (d.pages.isEmpty()) {
@@ -106,22 +99,19 @@ public class InfiniteQuery<Page, Param : Any> internal constructor(
         return InfiniteData(pages, params)
     }
 
+    /** Runs the page load as a fetch of the entry, so it waits for the network and retries like any other. */
     private fun load(
         flag: MutableStateFlow<Boolean>,
-        step: suspend (InfiniteData<Page, Param>) -> InfiniteData<Page, Param>?,
+        atEnd: Boolean,
+        paramFor: (InfiniteData<Page, Param>) -> Param?,
     ) {
         val current = state.value.data
         if (current == null || state.value.isFetching || !flag.compareAndSet(false, true)) return
-        scope.launch {
-            try {
-                step(current)?.let(write)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                fail(e)
-            } finally {
-                flag.value = false
-            }
+        val param = paramFor(current)
+        if (param == null) {
+            flag.value = false
+        } else {
+            query.fetchWith({ flag.value = false }) { insert(current, param, atEnd) }
         }
     }
 

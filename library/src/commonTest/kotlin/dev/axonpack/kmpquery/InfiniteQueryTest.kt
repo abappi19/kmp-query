@@ -1,5 +1,7 @@
 package dev.axonpack.kmpquery
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -97,7 +99,7 @@ class InfiniteQueryTest {
     fun `a failing page keeps the loaded pages and sets the error`() =
         runTest {
             val q =
-                testClient().infiniteQuery(key, options()) { if (it == 2) error("boom") else "page$it" }
+                testClient().infiniteQuery(key, options(), { retry = 0 }) { if (it == 2) error("boom") else "page$it" }
             runCurrent()
             q.fetchNextPage()
             runCurrent()
@@ -110,6 +112,57 @@ class InfiniteQueryTest {
                 "boom",
                 q.state.value.error
                     ?.message,
+            )
+            assertFalse(q.isFetchingNextPage.value)
+        }
+
+    @Test
+    fun `a page load waits while offline and runs when back online`() =
+        runTest {
+            val online = MutableStateFlow(true)
+            var calls = 0
+            val q =
+                QueryClient(QueryOptions(), backgroundScope, null, online) { testScheduler.currentTime }
+                    .infiniteQuery(key, options()) {
+                        calls++
+                        "page$it"
+                    }
+            runCurrent()
+            online.value = false
+            q.fetchNextPage()
+            runCurrent()
+            assertEquals(1, calls)
+            assertTrue(q.isFetchingNextPage.value)
+            assertTrue(q.state.value.isPaused)
+            online.value = true
+            runCurrent()
+            assertEquals(2, calls)
+            assertEquals(
+                listOf("page1", "page2"),
+                q.state.value.data
+                    ?.pages,
+            )
+            assertFalse(q.isFetchingNextPage.value)
+        }
+
+    @Test
+    fun `a page that fails once is retried`() =
+        runTest {
+            var calls = 0
+            val q =
+                testClient().infiniteQuery(key, options(), { retry = 1 }) {
+                    if (it == 2 && ++calls == 1) error("boom")
+                    "page$it"
+                }
+            runCurrent()
+            q.fetchNextPage()
+            advanceTimeBy(5_000)
+            runCurrent()
+            assertEquals(2, calls)
+            assertEquals(
+                listOf("page1", "page2"),
+                q.state.value.data
+                    ?.pages,
             )
             assertFalse(q.isFetchingNextPage.value)
         }
