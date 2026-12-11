@@ -52,6 +52,7 @@ public final class dev/axonpack/kmpquery/InfiniteQuery {
 	public final fun fetchPreviousPage ()V
 	public final fun getHasNextPage ()Z
 	public final fun getHasPreviousPage ()Z
+	public final fun getOptions ()Ldev/axonpack/kmpquery/QueryOptions;
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun isFetchingNextPage ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun isFetchingPreviousPage ()Lkotlinx/coroutines/flow/StateFlow;

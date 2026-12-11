@@ -41,6 +41,9 @@ public class InfiniteQuery<Page, Param : Any> internal constructor(
     private val fail: (Throwable) -> Unit,
     private val pageFn: suspend (Param) -> Page,
 ) {
+    /** The options this handle was made with, client and key defaults applied. */
+    public val options: QueryOptions get() = query.options
+
     public val state: StateFlow<QueryState<InfiniteData<Page, Param>>> = query.state
 
     private val fetchingNext = MutableStateFlow(false)

@@ -52,19 +52,19 @@ public fun <T> QueryClient.rememberQuery(
         }
     LaunchedEffect(query) { query.fetchIfNeeded() }
     val state by query.state.collectAsStateWithLifecycle()
-    val placeholder = query.options.placeholderData
-    val shown =
-        if (state.isPending && state.data == null && placeholder != null) {
-            @Suppress("UNCHECKED_CAST")
-            (
-                placeholder(
-                    previous[0],
-                ) as T?
-            )?.let { state.copy(status = QueryStatus.Success, data = it, isPlaceholderData = true) }
-                ?: state
-        } else {
-            state
-        }
+    val shown = state.withPlaceholder(query.options, previous[0])
     SideEffect { if (shown.data != null) previous[0] = shown.data }
     return remember(shown, query) { QueryResult(shown, query::refetch) }
+}
+
+/** While pending with no data, the state showing `placeholderData(previous)` as a successful, uncached result. */
+internal fun <T> QueryState<T>.withPlaceholder(
+    options: QueryOptions,
+    previous: Any?,
+): QueryState<T> {
+    val placeholder = options.placeholderData
+    if (!isPending || data != null || placeholder == null) return this
+    @Suppress("UNCHECKED_CAST")
+    val data = placeholder(previous) as T? ?: return this
+    return copy(status = QueryStatus.Success, data = data, isPlaceholderData = true)
 }

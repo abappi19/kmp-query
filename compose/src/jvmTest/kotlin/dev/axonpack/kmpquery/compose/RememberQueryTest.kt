@@ -24,13 +24,13 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours
 
 /** The UI test host provides no lifecycle; a real window does. */
-private val resumed =
+internal val resumed =
     object : LifecycleOwner {
         override val lifecycle = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
     }
 
 @Composable
-private fun Host(content: @Composable () -> Unit) =
+internal fun Host(content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalLifecycleOwner provides resumed, content = content)
 
 @OptIn(ExperimentalTestApi::class)

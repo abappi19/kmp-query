@@ -158,7 +158,7 @@ The cache. Create one per app and share it. Constructor parameters, all optional
 | `structuralSharing` | true | Keep the old instance when a refetch returns equal data |
 | `enabled` | true | When false, only `refetch()` fetches |
 | `initialData` | none | `() -> Any?`, data to start with when the key has none |
-| `placeholderData` | none | `(previousData) -> Any?`, shown by `rememberQuery` while pending; not cached. `keepPreviousData` keeps the last key's data |
+| `placeholderData` | none | `(previousData) -> Any?`, shown by `rememberQuery` and `collectState()` while pending; not cached. `keepPreviousData` keeps the last key's data |
 | `serializer` | none | Set through `persist<T>()` to store the data |
 
 ```kotlin
@@ -322,12 +322,19 @@ rememberQuery(key, { initialData = { post }; staleTime = 30.seconds }) { ... }
 
 `initialData` is used only when the key has no data, and counts as just fetched, so `staleTime` applies to it.
 
-`placeholderData` is for paging and search, where the key changes and the screen would otherwise go blank. It applies in `rememberQuery` only, is never written to the cache, and gives way to the real data or an error:
+`placeholderData` is for paging and search, where the key changes and the screen would otherwise go blank. It applies in `rememberQuery` and in `collectState()` for infinite queries, is never written to the cache, and gives way to the real data or an error:
 
 ```kotlin
 var page by remember { mutableStateOf(1) }
 val posts = rememberQuery(queryKeys.posts.page(page), { placeholderData = keepPreviousData }) { api.posts(page) }
 // posts.state.isPlaceholderData is true while page 2 loads and page 1 is still shown
+```
+
+For an infinite query, read the state with `collectState()` instead of `query.state`; it shows the previous key's pages the same way:
+
+```kotlin
+val posts = client.rememberInfiniteQuery(queryKeys.posts.list(filter), infinite, { placeholderData = keepPreviousData }) { api.posts(it) }
+val state by posts.collectState()
 ```
  `refetchInterval` is taken from the first `query()` call for a key.
 
@@ -373,6 +380,7 @@ client.query(queryKeys.todos, { persist<List<Todo>>() }) { api.getTodos() }
 | `rememberQuery(key, options) { }` | Returns `QueryResult<T>` (`state: QueryState<T>`, `refetch: () -> Unit`) |
 | `rememberMutation(options) { }` | Returns `Mutation<V, R>`; read `mutation.state.collectAsState()` |
 | `rememberInfiniteQuery(key, infinite, options) { page -> }` | Returns `InfiniteQuery<Page, Param>` |
+| `infiniteQuery.collectState()` | `State<QueryState<InfiniteData<Page, Param>>>` collected with the lifecycle; applies `placeholderData` |
 | `rememberIsFetching(key = null)` | Number of queries under `key` fetching now, for a global spinner |
 | `rememberIsMutating(mutationKey = null)` | Number of mutations running |
 
@@ -503,7 +511,7 @@ KMP Query manages server state. If the app needs a local database it can query b
 - Detecting the network by itself: you pass the `online` flow.
 - `meta`, `throwOnError`, `notifyOnChangeProps` (React error boundaries and rendering), `queryKeyHashFn` (keys compare by value).
 - `select` is plain Kotlin on the state: `state.data?.let(transform)`.
-- `placeholderData` in `rememberInfiniteQuery` and on a plain `client.query` handle.
+- `placeholderData` on a plain `client.query` handle.
 - `useQueries` is a list of `rememberQuery` calls, wrapped in `key(id)` when the list changes.
 - Structural sharing compares the top level only.
 - Cancelling stops the fetch coroutine. Requests made with a cancellable client (Ktor, OkHttp, ...) are aborted; blocking calls that ignore cancellation run to the end and their result is dropped.

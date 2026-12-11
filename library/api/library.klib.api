@@ -86,6 +86,8 @@ final class <#A: kotlin/Any?, #B: kotlin/Any> dev.axonpack.kmpquery/InfiniteQuer
         final fun <get-isFetchingNextPage>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // dev.axonpack.kmpquery/InfiniteQuery.isFetchingNextPage.<get-isFetchingNextPage>|<get-isFetchingNextPage>(){}[0]
     final val isFetchingPreviousPage // dev.axonpack.kmpquery/InfiniteQuery.isFetchingPreviousPage|{}isFetchingPreviousPage[0]
         final fun <get-isFetchingPreviousPage>(): kotlinx.coroutines.flow/StateFlow<kotlin/Boolean> // dev.axonpack.kmpquery/InfiniteQuery.isFetchingPreviousPage.<get-isFetchingPreviousPage>|<get-isFetchingPreviousPage>(){}[0]
+    final val options // dev.axonpack.kmpquery/InfiniteQuery.options|{}options[0]
+        final fun <get-options>(): dev.axonpack.kmpquery/QueryOptions // dev.axonpack.kmpquery/InfiniteQuery.options.<get-options>|<get-options>(){}[0]
     final val state // dev.axonpack.kmpquery/InfiniteQuery.state|{}state[0]
         final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<dev.axonpack.kmpquery/QueryState<dev.axonpack.kmpquery/InfiniteData<#A, #B>>> // dev.axonpack.kmpquery/InfiniteQuery.state.<get-state>|<get-state>(){}[0]
 
