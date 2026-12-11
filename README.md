@@ -1,6 +1,8 @@
-# KMP Query
+<p align="center"><img src="images/banner.svg" alt="KMP Query" width="100%"></p>
 
-[![Maven Central](https://img.shields.io/maven-central/v/dev.axonpack.kmp-query/kmp-query)](https://central.sonatype.com/artifact/dev.axonpack.kmp-query/kmp-query)
+<h1 align="center">KMP Query</h1>
+
+<p align="center"><a href="https://central.sonatype.com/artifact/dev.axonpack.kmp-query/kmp-query"><img src="https://img.shields.io/maven-central/v/dev.axonpack.kmp-query/kmp-query" alt="Maven Central"></a></p>
 
 Data fetching and caching for Kotlin Multiplatform, modelled on [TanStack Query](https://tanstack.com/query). Names and defaults match, so the TanStack documentation mostly applies. This page documents everything the library has.
 
