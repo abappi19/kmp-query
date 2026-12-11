@@ -5,8 +5,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 
 /** The pages loaded so far and the parameter each was fetched with, like TanStack's `InfiniteData`. */
+@Serializable
 public data class InfiniteData<Page, Param>(
     val pages: List<Page>,
     val pageParams: List<Param>,
@@ -39,6 +41,9 @@ public class InfiniteQuery<Page, Param : Any> internal constructor(
     private val fail: (Throwable) -> Unit,
     private val pageFn: suspend (Param) -> Page,
 ) {
+    /** The options this handle was made with, client and key defaults applied. */
+    public val options: QueryOptions get() = query.options
+
     public val state: StateFlow<QueryState<InfiniteData<Page, Param>>> = query.state
 
     private val fetchingNext = MutableStateFlow(false)

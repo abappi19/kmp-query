@@ -25,4 +25,4 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew spotlessCheck :library:jvmTest :library:linuxX64Test :compose:jvmTest :library:checkLegacyAbi :compose:checkLegacyAbi
+      - run: ./gradlew spotlessCheck :library:jvmTest :library:linuxX64Test :compose:jvmTest :library:checkLegacyAbi :compose:checkLegacyAbi :library:compileKotlinJs :compose:compileKotlinJs

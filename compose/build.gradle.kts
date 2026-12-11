@@ -15,6 +15,7 @@ kotlin {
     jvm()
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs { browser() }
+    js { browser() }
     android {
         namespace = "dev.axonpack.kmpquery.compose"
         compileSdk = libs.versions.android.compileSdk.get().toInt()

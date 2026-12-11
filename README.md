@@ -38,10 +38,10 @@ commonMain.dependencies {
 
 | Artifact | Targets |
 |---|---|
-| `kmp-query` | Android (minSdk 24), JVM, iosArm64, iosSimulatorArm64, iosX64, wasmJs, linuxX64 |
-| `kmp-query-compose` | Android, JVM, iosArm64, iosSimulatorArm64, wasmJs |
+| `kmp-query` | Android (minSdk 24), JVM, iosArm64, iosSimulatorArm64, iosX64, js (browser), wasmJs, linuxX64 |
+| `kmp-query-compose` | Android, JVM, iosArm64, iosSimulatorArm64, js (browser), wasmJs |
 
-`kmp-query-compose` depends on `kmp-query` through `api`, so the Compose artifact alone is enough for Compose apps. Built with Kotlin 2.4.10, AGP 9.1.1, Compose Multiplatform 1.11.1, kotlinx.coroutines 1.11.0, kotlinx.serialization 1.13.0, and Gradle 9.6.1, so use Kotlin 2.4 or newer in the app that depends on it.
+`kmp-query-compose` depends on `kmp-query` through `api`, so the Compose artifact alone is enough for Compose apps. Built with Kotlin 2.5.0, AGP 9.5.3, Compose Multiplatform 1.13.0, kotlinx.coroutines 1.11.0, kotlinx.serialization 1.13.0, and Gradle 9.6.1, so use Kotlin 2.5 or newer in the app that depends on it.
 
 ## Quick start
 
@@ -158,7 +158,7 @@ The cache. Create one per app and share it. Constructor parameters, all optional
 | `structuralSharing` | true | Keep the old instance when a refetch returns equal data |
 | `enabled` | true | When false, only `refetch()` fetches |
 | `initialData` | none | `() -> Any?`, data to start with when the key has none |
-| `placeholderData` | none | `(previousData) -> Any?`, shown by `rememberQuery` while pending; not cached. `keepPreviousData` keeps the last key's data |
+| `placeholderData` | none | `(previousData) -> Any?`, shown by `rememberQuery` and `collectState()` while pending; not cached. `keepPreviousData` keeps the last key's data |
 | `serializer` | none | Set through `persist<T>()` to store the data |
 
 ```kotlin
@@ -322,12 +322,19 @@ rememberQuery(key, { initialData = { post }; staleTime = 30.seconds }) { ... }
 
 `initialData` is used only when the key has no data, and counts as just fetched, so `staleTime` applies to it.
 
-`placeholderData` is for paging and search, where the key changes and the screen would otherwise go blank. It applies in `rememberQuery` only, is never written to the cache, and gives way to the real data or an error:
+`placeholderData` is for paging and search, where the key changes and the screen would otherwise go blank. It applies in `rememberQuery` and in `collectState()` for infinite queries, is never written to the cache, and gives way to the real data or an error:
 
 ```kotlin
 var page by remember { mutableStateOf(1) }
 val posts = rememberQuery(queryKeys.posts.page(page), { placeholderData = keepPreviousData }) { api.posts(page) }
 // posts.state.isPlaceholderData is true while page 2 loads and page 1 is still shown
+```
+
+For an infinite query, read the state with `collectState()` instead of `query.state`; it shows the previous key's pages the same way:
+
+```kotlin
+val posts = client.rememberInfiniteQuery(queryKeys.posts.list(filter), infinite, { placeholderData = keepPreviousData }) { api.posts(it) }
+val state by posts.collectState()
 ```
  `refetchInterval` is taken from the first `query()` call for a key.
 
@@ -357,6 +364,7 @@ client.query(queryKeys.todos, { persist<List<Todo>>() }) { api.getTodos() }
 - On start the stored copy is shown at once with its original age, then refetched if stale. `isRestoring` is true until it has loaded.
 - `buster`: data saved under another value is dropped. Change it when a stored type changes shape.
 - `maxAge`: older data is dropped instead of shown.
+- Infinite queries persist too: use `persist<InfiniteData<Page, Param>>()`.
 - Unreadable data is removed. Storage errors never fail a query.
 - `setQueryData` also saves, and `removeQueries` also deletes from storage.
 
@@ -372,6 +380,7 @@ client.query(queryKeys.todos, { persist<List<Todo>>() }) { api.getTodos() }
 | `rememberQuery(key, options) { }` | Returns `QueryResult<T>` (`state: QueryState<T>`, `refetch: () -> Unit`) |
 | `rememberMutation(options) { }` | Returns `Mutation<V, R>`; read `mutation.state.collectAsState()` |
 | `rememberInfiniteQuery(key, infinite, options) { page -> }` | Returns `InfiniteQuery<Page, Param>` |
+| `infiniteQuery.collectState()` | `State<QueryState<InfiniteData<Page, Param>>>` collected with the lifecycle; applies `placeholderData` |
 | `rememberIsFetching(key = null)` | Number of queries under `key` fetching now, for a global spinner |
 | `rememberIsMutating(mutationKey = null)` | Number of mutations running |
 
@@ -442,7 +451,7 @@ For iOS, open `sample/iosApp/iosApp.xcodeproj` in Xcode and run.
 ./gradlew :library:updateLegacyAbi :compose:updateLegacyAbi # regenerate the dump after an intended API change
 ```
 
-Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. Before opening a pull request, run `./check.sh`. It runs what CI runs, plus the iOS simulator tests on a Mac, the Linux tests on Linux, and the wasm compile. Extra Gradle flags pass through (`./check.sh --rerun-tasks`).
+Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. Before opening a pull request, run `./check.sh`. It runs what CI runs, plus the iOS simulator tests on a Mac, the Linux tests on Linux, and the wasm and js compiles. Extra Gradle flags pass through (`./check.sh --rerun-tasks`).
 
 CI runs on pull requests only, on Ubuntu: `spotlessCheck`, the JVM and Linux tests and the ABI checks. The iOS code is also compiled when a release is published.
 
@@ -502,10 +511,14 @@ KMP Query manages server state. If the app needs a local database it can query b
 - Detecting the network by itself: you pass the `online` flow.
 - `meta`, `throwOnError`, `notifyOnChangeProps` (React error boundaries and rendering), `queryKeyHashFn` (keys compare by value).
 - `select` is plain Kotlin on the state: `state.data?.let(transform)`.
-- `placeholderData` in `rememberInfiniteQuery` and on a plain `client.query` handle.
+- `placeholderData` on a plain `client.query` handle.
 - `useQueries` is a list of `rememberQuery` calls, wrapped in `key(id)` when the list changes.
 - Structural sharing compares the top level only.
 - Cancelling stops the fetch coroutine. Requests made with a cancellable client (Ktor, OkHttp, ...) are aborted; blocking calls that ignore cancellation run to the end and their result is dropped.
+
+## Migrating from 2.0.1
+
+The API only grows. The app that depends on kmp-query now needs Kotlin 2.5 or newer; 2.0.1 also worked on Kotlin 2.4.
 
 ## Migrating from 2.0.0
 

@@ -8,6 +8,7 @@ public final class dev/axonpack/kmpquery/FetchStatus : java/lang/Enum {
 }
 
 public final class dev/axonpack/kmpquery/InfiniteData {
+	public static final field Companion Ldev/axonpack/kmpquery/InfiniteData$Companion;
 	public fun <init> (Ljava/util/List;Ljava/util/List;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Ljava/util/List;
@@ -18,6 +19,21 @@ public final class dev/axonpack/kmpquery/InfiniteData {
 	public final fun getPages ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/axonpack/kmpquery/InfiniteData$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public fun <init> (Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;)V
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/axonpack/kmpquery/InfiniteData;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/axonpack/kmpquery/InfiniteData;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/axonpack/kmpquery/InfiniteData$Companion {
+	public final fun serializer (Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;)Lkotlinx/serialization/KSerializer;
 }
 
 public final class dev/axonpack/kmpquery/InfiniteOptions {
@@ -36,6 +52,7 @@ public final class dev/axonpack/kmpquery/InfiniteQuery {
 	public final fun fetchPreviousPage ()V
 	public final fun getHasNextPage ()Z
 	public final fun getHasPreviousPage ()Z
+	public final fun getOptions ()Ldev/axonpack/kmpquery/QueryOptions;
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun isFetchingNextPage ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun isFetchingPreviousPage ()Lkotlinx/coroutines/flow/StateFlow;
@@ -43,6 +60,7 @@ public final class dev/axonpack/kmpquery/InfiniteQuery {
 }
 
 public class dev/axonpack/kmpquery/KeyGroup {
+	public fun <init> ()V
 	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAll-wayO_8M ()Ljava/util/List;
@@ -202,6 +220,7 @@ public final class dev/axonpack/kmpquery/QueryKeyKt {
 }
 
 public final class dev/axonpack/kmpquery/QueryOptions {
+	public fun <init> ()V
 	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLdev/axonpack/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (JILkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/time/Duration;JZZLdev/axonpack/kmpquery/NetworkMode;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-UwyO8pc ()J
