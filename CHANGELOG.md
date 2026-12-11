@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/axonpack/kmp-query/compare/kmp-query-2.0.1...kmp-query-2.1.0) (2026-12-11)
+
+
+### Features
+
+* add a js (browser) target and build with Kotlin 2.5 ([#12](https://github.com/axonpack/kmp-query/issues/12)) ([d79e8b7](https://github.com/axonpack/kmp-query/commit/d79e8b7f0eee1005796e1c1040d8b421bf2a201a))
+
 ## [2.0.1](https://github.com/axonpack/kmp-query/compare/kmp-query-2.0.0...kmp-query-2.0.1) (2026-12-09)
 
 
