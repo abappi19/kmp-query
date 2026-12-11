@@ -451,7 +451,7 @@ For iOS, open `sample/iosApp/iosApp.xcodeproj` in Xcode and run.
 ./gradlew :library:updateLegacyAbi :compose:updateLegacyAbi # regenerate the dump after an intended API change
 ```
 
-Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. Before opening a pull request, run `./check.sh`. It runs what CI runs, plus the iOS simulator tests on a Mac, the Linux tests on Linux, and the wasm compile. Extra Gradle flags pass through (`./check.sh --rerun-tasks`).
+Both modules use `explicitApi()` and Kotlin's ABI validation; `./gradlew check` runs the ABI check. Before opening a pull request, run `./check.sh`. It runs what CI runs, plus the iOS simulator tests on a Mac, the Linux tests on Linux, and the wasm and js compiles. Extra Gradle flags pass through (`./check.sh --rerun-tasks`).
 
 CI runs on pull requests only, on Ubuntu: `spotlessCheck`, the JVM and Linux tests and the ABI checks. The iOS code is also compiled when a release is published.
 
