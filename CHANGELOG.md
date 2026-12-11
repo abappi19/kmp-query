@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/axonpack/kmp-query/compare/kmp-query-2.1.0...kmp-query-2.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* pause and retry infinite page loads and stop isRestoring sticking ([#15](https://github.com/axonpack/kmp-query/issues/15)) ([1dab49e](https://github.com/axonpack/kmp-query/commit/1dab49e0d6acdb12f37ca5b7defbd92047b283e5))
+
 ## [2.1.0](https://github.com/axonpack/kmp-query/compare/kmp-query-2.0.1...kmp-query-2.1.0) (2026-12-11)
 
 
