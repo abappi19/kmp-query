@@ -31,8 +31,8 @@ Group `dev.axonpack.kmp-query`, package `dev.axonpack.kmpquery`. Versions up to 
 
 ```kotlin
 commonMain.dependencies {
-    implementation("dev.axonpack.kmp-query:kmp-query:2.0.1") // x-release-please-version
-    implementation("dev.axonpack.kmp-query:kmp-query-compose:2.0.1") // optional, Compose bindings; x-release-please-version
+    implementation("dev.axonpack.kmp-query:kmp-query:2.1.1") // x-release-please-version
+    implementation("dev.axonpack.kmp-query:kmp-query-compose:2.1.1") // optional, Compose bindings; x-release-please-version
 }
 ```
 
