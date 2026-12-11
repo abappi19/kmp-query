@@ -91,8 +91,6 @@ internal class QueryEntry(
         state.value = QueryState()
     }
 
-    fun fail(error: Throwable) = state.update { it.copy(status = QueryStatus.Error, error = error) }
-
     fun invalidate() = invalidations.update { it + 1 }
 
     fun isStale(staleTime: Duration): Boolean {
@@ -117,13 +115,21 @@ internal class QueryEntry(
         then: () -> Unit,
     ) {
         persister = p
-        state.update { it.copy(isRestoring = true) }
         val job =
-            restoreJob.value ?: scope
-                .launch {
-                    p.restore()?.let { (data, at) -> if (state.value.status == QueryStatus.Pending) setData(data, at) }
-                    state.update { it.copy(isRestoring = false) }
-                }.also { restoreJob.value = it }
+            restoreJob.value ?: run {
+                state.update { it.copy(isRestoring = true) }
+                scope
+                    .launch {
+                        p.restore()?.let { (data, at) ->
+                            if (state.value.status ==
+                                QueryStatus.Pending
+                            ) {
+                                setData(data, at)
+                            }
+                        }
+                        state.update { it.copy(isRestoring = false) }
+                    }.also { restoreJob.value = it }
+            }
         scope.launch {
             job.join()
             then()
@@ -134,10 +140,14 @@ internal class QueryEntry(
     fun fetch(
         options: QueryOptions,
         queryFn: suspend () -> Any?,
+        onDone: () -> Unit = {},
     ) {
         while (true) {
             val prev = state.value
-            if (prev.fetchStatus != FetchStatus.Idle) return
+            if (prev.fetchStatus != FetchStatus.Idle) {
+                onDone()
+                return
+            }
             if (state.compareAndSet(prev, prev.copy(fetchStatus = FetchStatus.Fetching))) break
         }
         val epoch = invalidations.value
@@ -168,6 +178,7 @@ internal class QueryEntry(
                     }
                 }
             }
+        launched.invokeOnCompletion { onDone() }
         job.value = launched
         onFetchStatus()
         launched.start()

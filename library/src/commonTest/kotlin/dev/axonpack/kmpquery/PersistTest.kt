@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
@@ -48,6 +49,21 @@ private val key = queryKey("todos")
 private val persisted: QueryOptions.() -> Unit = { persist<List<Todo>>() }
 
 class PersistTest {
+    @Test
+    fun `a second handle after the restore does not set isRestoring again`() =
+        runTest {
+            val c = client(MapPersistor())
+            val fresh: QueryOptions.() -> Unit = {
+                persist<List<Todo>>()
+                staleTime = 1.hours
+            }
+            c.query(key, fresh) { listOf(Todo(1, "a")) }
+            runCurrent()
+            val q = c.query(key, fresh) { listOf(Todo(1, "a")) }
+            runCurrent()
+            assertFalse(q.state.value.isRestoring)
+        }
+
     @Test
     fun `saved data is restored by a new client then refetched`() =
         runTest {

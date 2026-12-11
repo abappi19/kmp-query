@@ -18,6 +18,12 @@ public class Query<T> internal constructor(
     /** Fetches now, even when the data is fresh. Does nothing extra if a fetch is already running. */
     public fun refetch(): Unit = entry.fetch(options, queryFn)
 
+    /** Runs [fn] as this entry's fetch, with its retry and network handling; [onDone] runs when the fetch ends or never starts. */
+    internal fun fetchWith(
+        onDone: () -> Unit,
+        fn: suspend () -> T,
+    ) = entry.fetch(options, fn, onDone)
+
     /** Fetches when enabled and the data is missing or stale. Called on creation unless `refetchOnMount` is off. */
     public fun fetchIfNeeded() {
         if (options.enabled && isStale) refetch()
